@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Google Cloud Storybook Interactivo</title>
-<meta name="version" content="v0.5.0">
+<meta name="version" content="v0.6.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -72,8 +72,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
 .dots .d{width:5px;height:5px;border-radius:50%;background:var(--border);border:none;cursor:pointer;transition:0.3s;padding:0}
 .dots .d.active{width:20px;border-radius:3px;background:var(--blue)}
 .dots .d:hover:not(.active){background:var(--text2)}
-/* Speed */
-.speed{display:flex;align-items:center;gap:3px;font-size:10px;color:var(--text2)}.speed span{padding:2px 7px;border-radius:4px;background:var(--bg2);border:1px solid var(--border);cursor:pointer;transition:0.2s;font-size:9px}.speed span.on{background:var(--blue);border-color:var(--blue);color:#fff}.speed span:hover:not(.on){border-color:var(--text2)}
 /* Position */
 .pos{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:0.5px;min-width:36px;text-align:center}
 /* Legend */
@@ -693,22 +691,13 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
       <svg viewBox="0 0 20 20"><path d="M10 2v16M4 6v8M16 6v8M2 10h4M14 10h4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
       <span class="ind"></span> Efectos
     </span>
-    <span class="toggle on" id="tAutoplay" onclick="toggle('auto')">
-      <svg viewBox="0 0 20 20"><polygon points="6,4 16,10 6,16" fill="currentColor"/></svg>
-      <span class="ind"></span> Auto
-    </span>
+
   </div>
   <div class="c-center">
     <div class="pos" id="pos">1/12</div>
     <div class="dots" id="dots"></div>
   </div>
   <div class="c-right" style="gap:8px">
-    <div class="speed" id="speedGroup">
-      <span data-s="5">5s</span>
-      <span data-s="8" class="on">8s</span>
-      <span data-s="12">12s</span>
-      <span data-s="20">20s</span>
-    </div>
     <div class="map" id="navMap">
       <span onclick="go(0)">00</span><span onclick="go(1)">01</span><span onclick="go(2)">02</span><span onclick="go(3)">03</span><span onclick="go(4)">04</span><span onclick="go(5)">05</span><span onclick="go(6)">06</span><span onclick="go(7)">07</span><span onclick="go(8)">08</span><span onclick="go(9)">09</span><span onclick="go(10)">10</span><span onclick="go(11)">11</span>
     </div>
@@ -718,9 +707,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
 <script>
 const TOTAL = 12;
 let cur = 0;
-let autoplayTimer = null;
-let autoplaySpeed = 8;
-let vozOn = true, efectosOn = true, autoOn = false;
+let vozOn = true, efectosOn = true;
 let audioPaused = false;
 let synth = window.speechSynthesis;
 let audioCtx = null;
@@ -751,16 +738,6 @@ for (let i = 0; i < TOTAL; i++) {
   dotsEl.appendChild(d);
 }
 
-// Speed selector
-document.querySelectorAll('#speedGroup span').forEach(s => {
-  s.onclick = () => {
-    document.querySelectorAll('#speedGroup span').forEach(x => x.classList.remove('on'));
-    s.classList.add('on');
-    autoplaySpeed = parseInt(s.dataset.s);
-    if (autoOn) { resetAuto(); }
-  };
-});
-
 function go(i) {
   if (i < 0 || i >= TOTAL || i === cur) return;
   const dir = i > cur ? 'r' : 'l';
@@ -778,7 +755,6 @@ function go(i) {
   if (efectosOn) playEffect(1);
   charaTalkAuto();
   if (vozOn) speakCurrent();
-  if (autoOn) resetAuto();
 }
 
 const AUDIO_DIR = 'audios/';
@@ -802,7 +778,7 @@ function speakCurrent() {
     if (!vozOn) return;
     audioPlayer = new Audio(audioPath);
     audioPlayer.volume = 1;
-    audioPlayer.onended = () => { if (autoOn) scheduleAuto(); };
+    audioPlayer.onended = () => {};
     audioPlayer.play().catch(() => fallbackTTS());
   };
   tempAudio.onerror = () => fallbackTTS();
@@ -826,7 +802,7 @@ function speakCurrent() {
       const fresh = synth.getVoices().find(v => v.name === foundVoice.name && v.lang === foundVoice.lang);
       if (fresh) utter.voice = fresh;
     }
-    utter.onend = () => { if (autoOn) scheduleAuto(); };
+    utter.onend = () => {};
     synth.speak(utter);
   }
 }
@@ -882,25 +858,7 @@ function toggle(id) {
       if (vozOn) speakCurrent();
     }
   } else if (id === 'efectos') { efectosOn = !efectosOn; }
-  else if (id === 'auto') {
-    autoOn = !autoOn;
-    if (autoOn) { resetAuto(); toastMsg('▶ Autoplay activado'); }
-    else { clearTimeout(autoplayTimer); toastMsg('⏸ Autoplay pausado'); }
-  }
   el.classList.toggle('on');
-}
-
-function resetAuto() {
-  clearTimeout(autoplayTimer);
-  if (autoOn) { scheduleAuto(); }
-}
-
-function scheduleAuto() {
-  if (!autoOn) return;
-  autoplayTimer = setTimeout(() => {
-    if (cur < TOTAL - 1) go(cur + 1);
-    else { autoOn = false; document.getElementById('tAutoplay').classList.remove('on'); toastMsg('🎉 Viaje completado'); }
-  }, autoplaySpeed * 1000);
 }
 
 // Audio effects
