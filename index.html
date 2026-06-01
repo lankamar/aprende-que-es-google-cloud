@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Google Cloud Storybook Interactivo</title>
+<meta name="version" content="v0.5.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: hsl(220,26%,8%); --bg2: hsl(220,20%,13%); --bg3: hsl(220,22%,18%);
+  --blue: hsl(210,100%,56%); --green: hsl(142,70%,45%); --yellow: hsl(45,100%,55%);
+  --cyan: hsl(190,90%,50%); --red: hsl(0,80%,60%);
+  --text: hsl(0,0%,96%); --text2: hsl(220,15%,65%);
+  --border: hsl(220,18%,22%); --radius: 16px; --radius-sm: 10px;
+  --font: 'Inter', system-ui, sans-serif;
+  --ease: 0.45s cubic-bezier(0.4,0,0.2,1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+::selection{background:var(--blue);color:#fff}
+/* Progress */
+.progress-bar{position:fixed;top:0;left:0;right:0;z-index:200;height:4px;background:var(--border)}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width var(--ease)}
+/* Slides */
+.slides{flex:1;position:relative;overflow:hidden;display:flex}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;transform:translateX(50px) scale(0.98);transition:opacity var(--ease),transform var(--ease);pointer-events:none;overflow-y:auto}
+.slide.active{opacity:1;transform:translateX(0) scale(1);pointer-events:all}
+.slide.exit-l{opacity:0;transform:translateX(-50px) scale(0.98)}
+.slide.exit-r{opacity:0;transform:translateX(50px) scale(0.98)}
+.slide::-webkit-scrollbar{width:0}
+/* Split */
+.split{flex:1;display:flex;height:100%}
+.narrative{width:38%;min-width:340px;padding:48px 40px;display:flex;flex-direction:column;justify-content:center;background:var(--bg);position:relative;overflow-y:auto}
+.visual{flex:1;display:flex;align-items:center;justify-content:center;background:var(--bg2);padding:36px;position:relative;overflow:hidden}
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
+.badge::before{content:'';width:18px;height:2px;background:var(--blue);border-radius:2px}
+/* Type */
+.title{font-size:clamp(22px,2.8vw,34px);font-weight:700;line-height:1.25;margin-bottom:16px;background:linear-gradient(135deg,var(--text) 60%,var(--text2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.body{font-size:13px;line-height:1.8;color:var(--text2);margin-bottom:10px}
+.body strong{color:var(--text);font-weight:500}
+.sub{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:14px}
+/* Card */
+.vcard{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:24px;width:100%;max-width:620px;position:relative;overflow:hidden;box-shadow:0 8px 32px hsla(0,0%,0%,0.3)}
+.vcard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.vlabel{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--cyan);margin-bottom:14px}
+/* Nav */
+.nav{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:24px;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border:1px solid var(--border);border-radius:50px;background:transparent;color:var(--text);font-family:var(--font);font-size:12px;font-weight:500;cursor:pointer;transition:all 0.25s;white-space:nowrap}
+.btn:hover{background:var(--bg3);border-color:var(--blue)}
+.btn:active{transform:scale(0.96)}
+.btn:disabled{opacity:0.3;cursor:default}
+.btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue);opacity:0.9}
+/* Controls bar */
+.controls{height:52px;background:hsla(220,26%,10%,0.92);backdrop-filter:blur(14px);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:100;gap:10px;flex-shrink:0}
+.c-left,.c-right,.c-center{display:flex;align-items:center;gap:12px}
+.toggle{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:500;color:var(--text2);cursor:pointer;padding:4px 8px;border-radius:20px;transition:0.2s;user-select:none;border:1px solid transparent}
+.toggle:hover{background:var(--bg3)}
+.toggle.on{color:var(--blue);border-color:hsla(210,100%,56%,0.2);background:hsla(210,100%,56%,0.06)}
+.toggle .ind{width:6px;height:6px;border-radius:50%;background:var(--border);transition:0.25s}
+.toggle.on .ind{background:var(--green);box-shadow:0 0 8px var(--green)}
+.toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+
+/* Dots */
+.dots{display:flex;align-items:center;gap:4px}
+.dots .d{width:5px;height:5px;border-radius:50%;background:var(--border);border:none;cursor:pointer;transition:0.3s;padding:0}
+.dots .d.active{width:20px;border-radius:3px;background:var(--blue)}
+.dots .d:hover:not(.active){background:var(--text2)}
+/* Speed */
+.speed{display:flex;align-items:center;gap:3px;font-size:10px;color:var(--text2)}.speed span{padding:2px 7px;border-radius:4px;background:var(--bg2);border:1px solid var(--border);cursor:pointer;transition:0.2s;font-size:9px}.speed span.on{background:var(--blue);border-color:var(--blue);color:#fff}.speed span:hover:not(.on){border-color:var(--text2)}
+/* Position */
+.pos{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:0.5px;min-width:36px;text-align:center}
+/* Legend */
+.legend{font-size:10px;color:var(--text2);text-align:center;margin-top:10px;line-height:1.5}
+/* Hero */
+.hero .narrative{background:linear-gradient(135deg,var(--bg),hsl(220,26%,5%))}.hero .visual{background:linear-gradient(135deg,var(--bg2),var(--bg))}
+.hero-logo{width:64px;height:64px;margin-bottom:20px;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+/* Character */
+.chara{position:fixed;bottom:70px;right:20px;z-index:90;cursor:pointer;transition:0.3s;width:52px;height:52px}
+.chara:hover{transform:scale(1.1)}
+.chara-bubble{position:absolute;bottom:62px;right:0;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-size:11px;color:var(--text2);max-width:220px;line-height:1.5;opacity:0;transform:translateY(8px);transition:0.35s;pointer-events:none}
+.chara-bubble.show{opacity:1;transform:translateY(0)}
+.chara-bubble::after{content:'';position:absolute;bottom:-7px;right:18px;width:10px;height:10px;background:var(--bg3);border:1px solid var(--border);border-top:none;border-left:none;transform:rotate(45deg)}
+/* Hotspot */
+.hot{position:absolute;width:22px;height:22px;border-radius:50%;background:hsla(210,100%,56%,0.15);border:2px solid var(--blue);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--blue);cursor:pointer;animation:puls 2s infinite;z-index:5}
+.hot:hover{animation:none;background:hsla(210,100%,56%,0.3)}
+.hot-lbl{position:absolute;font-size:8px;color:var(--text2);white-space:nowrap;top:-16px;left:50%;transform:translateX(-50%);pointer-events:none}
+@keyframes puls{0%,100%{transform:scale(1);opacity:0.8}50%{transform:scale(1.2);opacity:1}}
+/* Expandable bubble */
+.xbubble{position:absolute;max-width:260px;background:var(--bg3);border:1px solid var(--blue);border-radius:var(--radius-sm);padding:12px 16px;font-size:11px;color:var(--text2);line-height:1.6;z-index:10;opacity:0;transform:scale(0.9);transition:0.3s;pointer-events:none;box-shadow:0 8px 24px hsla(0,0%,0%,0.4)}
+.xbubble.show{opacity:1;transform:scale(1);pointer-events:all}
+.xbubble h4{color:var(--blue);font-size:12px;margin-bottom:6px}
+.xbubble .close{position:absolute;top:6px;right:8px;background:none;border:none;color:var(--text2);cursor:pointer;font-size:14px}
+/* Code block */
+.code{background:hsl(220,26%,10%);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-family:'Cascadia Code','Fira Code',monospace;font-size:11px;line-height:1.6;color:var(--green);overflow-x:auto;margin:6px 0}
+.code .pn{color:var(--cyan)}.code .cm{color:var(--text2)}.code .kw{color:var(--yellow)}
+/* Animations */
+.slide.active .narrative>*{animation:fadeUp 0.5s forwards;opacity:0}
+.slide.active .narrative>*:nth-child(1){animation-delay:0.05s}
+.slide.active .narrative>*:nth-child(2){animation-delay:0.1s}
+.slide.active .narrative>*:nth-child(3){animation-delay:0.15s}
+.slide.active .narrative>*:nth-child(4){animation-delay:0.2s}
+.slide.active .narrative>*:nth-child(5){animation-delay:0.25s}
+.slide.active .narrative>*:nth-child(6){animation-delay:0.3s}
+.slide.active .narrative>*:nth-child(7){animation-delay:0.35s}
+.slide.active .visual>*{animation:fadeUp 0.6s forwards;opacity:0;animation-delay:0.15s}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0)}from{opacity:0;transform:translateY(16px)}}
+/* Responsive */
+@media(max-width:820px){
+.split{flex-direction:column-reverse}
+.narrative{width:100%;min-width:unset;padding:20px 16px}
+.visual{padding:16px;min-height:200px}
+.chara{display:none}
+.controls{padding:0 10px;gap:6px;flex-wrap:wrap;height:auto;padding:8px 10px}
+.c-left,.c-right,.c-center{gap:6px}
+}
+.map{display:none}
+@media(min-width:1024px){
+.map{display:flex;align-items:center;gap:2px;font-size:8px;color:var(--text2)}
+.map span{padding:2px 6px;border-radius:3px;background:var(--bg2);border:1px solid transparent;cursor:pointer;transition:0.2s}
+.map span:hover{border-color:var(--border)}
+.map span.act{background:hsla(210,100%,56%,0.12);border-color:hsla(210,100%,56%,0.3);color:var(--blue)}
+}
+/* Toast notification */
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 20px;font-size:12px;color:var(--text2);z-index:999;opacity:0;transition:0.35s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+/* closing grid */
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.cgrid .c{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;text-align:center}
+.cgrid .c svg{width:28px;height:28px;margin-bottom:6px}
+.cgrid .c h4{font-size:12px;font-weight:600;margin-bottom:2px}
+.cgrid .c p{font-size:10px;color:var(--text2)}
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="pf"></div></div>
+
+<div class="slides" id="slides">
+
+<!-- SLIDE 0: PORTADA -->
+<div class="slide hero active" data-i="0">
+<div class="split">
+<div class="narrative">
+<div style="display:inline-flex;gap:6px;margin-bottom:12px">
+<span style="padding:3px 10px;border-radius:50px;background:hsla(210,100%,56%,0.1);border:1px solid hsla(210,100%,56%,0.2);font-size:10px;color:var(--blue);font-weight:500">Storybook Interactivo</span>
+</div>
+<svg class="hero-logo" viewBox="0 0 48 48"><path d="M24 2L4 14v22l20 12 20-12V14L24 2z" fill="none" stroke="var(--blue)" stroke-width="1.2" opacity="0.3"/><path d="M16 20l8-4 8 4v8l-8 4-8-4v-8z" fill="none" stroke="var(--blue)" stroke-width="1.5"/><circle cx="24" cy="24" r="3" fill="var(--blue)"/><path d="M24 13v-3M24 31v4M13 24h-3M31 24h4" stroke="var(--blue)" stroke-width="1.5" stroke-linecap="round"/></svg>
+<div class="title" style="font-size:clamp(30px,4vw,44px);-webkit-text-fill-color:#fff;background:none">Google Cloud<br><span style="color:var(--blue);-webkit-text-fill-color:var(--blue)">Overview</span></div>
+<p class="sub" style="font-size:15px">Un recorrido visual e interactivo por los fundamentos de Google Cloud Platform.</p>
+<p class="body">12 capítulos · Voz narrada · Efectos · Modo presentación</p>
+<div class="nav" style="margin-top:28px"><span></span><button class="btn btn-primary" onclick="go(1)">Comenzar ▶</button></div>
+</div>
+<div class="visual">
+<svg viewBox="0 0 400 400" width="100%" max-width="360" style="opacity:0.8">
+<defs><radialGradient id="gg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1A73E8" stop-opacity="0.1"/><stop offset="100%" stop-color="#1A73E8" stop-opacity="0"/></radialGradient></defs>
+<circle cx="200" cy="200" r="180" fill="url(#gg)"/>
+<ellipse cx="200" cy="200" rx="90" ry="90" fill="none" stroke="var(--border)" stroke-width="0.8"/>
+<ellipse cx="200" cy="200" rx="90" ry="35" fill="none" stroke="var(--border)" stroke-width="0.4" stroke-dasharray="3,3"/>
+<ellipse cx="200" cy="200" rx="35" ry="90" fill="none" stroke="var(--border)" stroke-width="0.4" stroke-dasharray="3,3"/>
+<path d="M140 165q10-20 30-15q10-5 15 5q5 15-5 25q-15 10-30 5q-10-5-10-20" fill="var(--blue)" opacity="0.12" stroke="var(--blue)" stroke-width="0.6"/>
+<path d="M215 135q20-5 35 5q5 15 0 25q-10 10-25 8q-10-8-10-23z" fill="var(--blue)" opacity="0.1" stroke="var(--blue)" stroke-width="0.6"/>
+<path d="M180 225q20-5 40 5q10 15 5 30q-15 10-30 5q-15-10-15-25z" fill="var(--blue)" opacity="0.08" stroke="var(--blue)" stroke-width="0.6"/>
+<circle cx="130" cy="175" r="3" fill="var(--cyan)"><animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite"/></circle>
+<circle cx="175" cy="145" r="3" fill="var(--cyan)"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.2s" repeatCount="indefinite"/></circle>
+<circle cx="255" cy="155" r="3" fill="var(--cyan)"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.8s" repeatCount="indefinite"/></circle>
+<circle cx="280" cy="185" r="3" fill="var(--cyan)"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.5s" repeatCount="indefinite"/></circle>
+<circle cx="160" cy="240" r="3" fill="var(--cyan)"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.1s" repeatCount="indefinite"/></circle>
+<circle cx="240" cy="255" r="3" fill="var(--cyan)"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.9s" repeatCount="indefinite"/></circle>
+<circle cx="200" cy="200" r="4" fill="var(--blue)"><animate attributeName="r" values="3;6;3" dur="3s" repeatCount="indefinite"/></circle>
+<text x="200" y="365" text-anchor="middle" fill="var(--text2)" font-size="10">40 regiones · 121 zonas · 200+ países</text>
+</svg>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 1: El Mundo Cloud -->
+<div class="slide" data-i="1">
+<div class="split">
+<div class="narrative">
+<span class="badge">Capítulo 1</span>
+<div class="title">El Mundo Cloud</div>
+<p class="body"><strong>Google Cloud</strong> es el conjunto de servicios cloud que corre sobre la misma infraestructura que Google usa para Search, YouTube, Gmail y Maps.</p>
+<p class="body">Accedes a <strong>recursos físicos y virtuales</strong> bajo demanda: cómputo, almacenamiento, redes y bases de datos, todo desde centros de datos alrededor del mundo.</p>
+<p class="body">El cloud computing te permite <strong>escalar globalmente</strong>, pagar solo por lo que usas y enfocarte en tu producto, no en el hardware.</p>
+<div class="nav"><button class="btn" onclick="go(0)">◀ Anterior</button><button class="btn" onclick="go(2)">Siguiente ▶</button></div>
+</div>
+<div class="visual">
+<div class="vcard">
+<div class="vlabel">Infraestructura global</div>
+<svg viewBox="0 0 540 300" width="100%">
+<rect x="20" y="20" width="70" height="240" rx="6" fill="none" stroke="var(--border)" stroke-width="1.5"/>
+<rect x="28" y="28" width="54" height="34" rx="4" fill="var(--blue)" opacity="0.12" stroke="var(--blue)" stroke-width="0.6"/>
+<rect x="28" y="68" width="54" height="34" rx="4" fill="var(--blue)" opacity="0.08" stroke="var(--blue)" stroke-width="0.4"/>
+<rect x="28" y="108" width="54" height="34" rx="4" fill="var(--blue)" opacity="0.06" stroke="var(--blue)" stroke-width="0.4"/>
+<rect x="28" y="148" width="54" height="34" rx="4" fill="var(--blue)" opacity="0.06" stroke="var(--blue)" stroke-width="0.4"/>
+<rect x="28" y="188" width="54" height="34" rx="4" fill="var(--blue)" opacity="0.04" stroke="var(--blue)" stroke-width="0.4"/>
+<line x1="100" y1="140" x2="130" y2="140" stroke="var(--cyan)" stroke-width="1.5"/>
+<path d="M150 120q0-20 18-20q8-15 28-10q8-15 22-5q12-5 16 10q12 0 12 18q4 8-4 18H160q-10-4-10-21z" fill="var(--blue)" opacity="0.1" stroke="var(--blue)" stroke-width="1.2"/>
+<text x="215" y="130" text-anchor="middle" fill="var(--text2)" font-size="9">Google Cloud</text>
+<line x1="270" y1="140" x2="295" y2="140" stroke="var(--green)" stroke-width="1.5"/>
+<rect x="305" y="105" width="80" height="32" rx="6" fill="var(--blue)" opacity="0.08" stroke="var(--blue)" stroke-width="0.6"/>
+<text x="345" y="125" text-anchor="middle" fill="var(--blue)" font-size="9" font-weight="600">Cómputo</text>
+<rect x="395" y="105" width="80" height="32" rx="6" fill="var(--green)" opacity="0.08" stroke="var(--green)" stroke-width="0.6"/>
+<text x="435" y="125" text-anchor="middle" fill="var(--green)" font-size="9" font-weight="600">Storage</text>
+<rect x="305" y="148" width="80" height="32" rx="6" fill="var(--yellow)" opacity="0.08" stroke="var(--yellow)" stroke-width="0.6"/>
+<text x="345" y="168" text-anchor="middle" fill="var(--yellow)" font-size="9" font-weight="600">Redes</text>
+<rect x="395" y="148" width="80" height="32" rx="6" fill="var(--cyan)" opacity="0.08" stroke="var(--cyan)" stroke-width="0.6"/>
+<text x="435" y="168" text-anchor="middle" fill="var(--cyan)" font-size="9" font-weight="600">Bases de datos</text>
+<line x1="485" y1="140" x2="510" y2="140" stroke="var(--green)" stroke-width="1.5"/>
+<rect x="510" y="120" width="30" height="18" rx="3" fill="none" stroke="var(--text2)" stroke-width="1.2"/>
+<rect x="512" y="138" width="26" height="4" rx="1" fill="var(--text2)" opacity="0.15"/>
+<text x="525" y="170" text-anchor="middle" fill="var(--text2)" font-size="8">Tú</text>
+<text x="55" y="280" text-anchor="middle" fill="var(--text2)" font-size="8">Servidores</text>
+<text x="215" y="280" text-anchor="middle" fill="var(--text2)" font-size="8">Plataforma cloud</text>
+<text x="435" y="280" text-anchor="middle" fill="var(--text2)" font-size="8">Servicios bajo demanda</text>
+</svg>
+<div class="legend">De servidores físicos a servicios cloud bajo demanda</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 2: Recursos Físicos y Virtuales -->
+<div class="slide" data-i="2">
+<div class="split">
+<div class="narrative">
+<span class="badge">Capítulo 2</span>
+<div class="title">Recursos Físicos y Virtuales</div>
+<p class="body">Google Cloud combina <strong>recursos físicos</strong> (servidores, discos, fibra) con <strong>recursos virtuales</strong> (VMs, redes definidas por software) en centros de datos mundiales.</p>
+<p class="body">Cada ubicación es una <strong>región</strong>. Actualmente hay <strong>40 regiones</strong> en África, Asia, Australia, Europa, Norteamérica, Sudamérica y Oriente Medio.</p>
+<p class="body">Cada región contiene <strong>zonas</strong> aisladas entre sí. Esto da redundancia ante fallos y menor latencia para usuarios finales.</p>
+<div class="nav"><button class="btn" onclick="go(1)">◀ Anterior</button><button class="btn" onclick="go(3)">Siguiente ▶</button></div>
+</div>
+<div class="visual">
+<div class="vcard">
+<div class="vlabel">Regiones y zonas de GCP</div>
+<svg viewBox="0 0 540 320" width="100%">
+<circle cx="70" cy="150" r="4" fill="var(--cyan)"/><text x="70" y="138" text-anchor="middle" fill="var(--cyan)" font-size="6.5">us-east1</text>
+<circle cx="120" cy="170" r="4" fill="var(--cyan)"/><text x="120" y="184" text-anchor="middle" fill="var(--cyan)" font-size="6.5">us-central1</text>
+<circle cx="150" cy="115" r="4" fill="var(--cyan)"/><text x="150" y="103" text-anchor="middle" fill="var(--cyan)" font-size="6.5">us-west1</text>
+<circle cx="180" cy="125" r="4" fill="var(--cyan)"/><text x="180" y="113" text-anchor="middle" fill="var(--cyan)" font-size="6.5">us-west2</text>
+<circle cx="200" cy="150" r="4" fill="var(--cyan)"/><text x="200" y="164" text-anchor="middle" fill="var(--cyan)" font-size="6.5">southamerica-east1</text>
+<circle cx="325" cy="120" r="4" fill="var(--cyan)"/><text x="325" y="108" text-anchor="middle" fill="var(--cyan)" font-size="6.5">europe-west1</text>
+<circle cx="355" cy="138" r="4" fill="var(--cyan)"/><text x="355" y="152" text-anchor="middle" fill="var(--cyan)" font-size="6.5">europe-west2</text>
+<circle cx="365" cy="105" r="4" fill="var(--cyan)"/><text x="365" y="93" text-anchor="middle" fill="var(--cyan)" font-size="6.5">europe-north1</text>
+<circle cx="415" cy="115" r="4" fill="var(--cyan)"/><text x="415" y="103" text-anchor="middle" fill="var(--cyan)" font-size="6.5">asia-east1</text>
+<circle cx="440" cy="140" r="4" fill="var(--cyan)"/><text x="440" y="154" text-anchor="middle" fill="var(--cyan)" font-size="6.5">asia-southeast1</text>
+<circle cx="460" cy="108" r="4" fill="var(--cyan)"/><text x="460" y="96" text-anchor="middle" fill="var(--cyan)" font-size="6.5">asia-northeast1</text>
+<circle cx="485" cy="145" r="4" fill="var(--cyan)"/><text x="485" y="159" text-anchor="middle" fill="var(--cyan)" font-size="6.5">australia-southeast1</text>
+<rect x="40" y="200" width="200" height="94" rx="8" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.8"/>
+<text x="140" y="222" text-anchor="middle" fill="var(--blue)" font-size="10" font-weight="600">Región: us-central1</text>
+<rect x="55" y="234" width="55" height="22" rx="4" fill="var(--blue)" opacity="0.1" stroke="var(--blue)" stroke-width="0.4"/>
+<text x="82" y="249" text-anchor="middle" fill="var(--blue)" font-size="7.5">zona a</text>
+<rect x="115" y="234" width="55" height="22" rx="4" fill="var(--blue)" opacity="0.1" stroke="var(--blue)" stroke-width="0.4"/>
+<text x="142" y="249" text-anchor="middle" fill="var(--blue)" font-size="7.5">zona b</text>
+<rect x="55" y="262" width="55" height="22" rx="4" fill="var(--blue)" opacity="0.1" stroke="var(--blue)" stroke-width="0.4"/>
+<text x="82" y="277" text-anchor="middle" fill="var(--blue)" font-size="7.5">zona c</text>
+<rect x="115" y="262" width="55" height="22" rx="4" fill="var(--blue)" opacity="0.1" stroke="var(--blue)" stroke-width="0.4"/>
+<text x="142" y="277" text-anchor="middle" fill="var(--blue)" font-size="7.5">zona d</text>
+<line x1="120" y1="170" x2="120" y2="200" stroke="var(--blue)" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.5"/>
+<rect x="290" y="200" width="200" height="94" rx="8" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.8"/>
+<text x="390" y="222" text-anchor="middle" fill="var(--cyan)" font-size="10" font-weight="600">Topología de zona</text>
+<text x="304" y="242" fill="var(--text2)" font-size="8">Cada zona = 1 datacenter</text>
+<text x="304" y="258" fill="var(--text2)" font-size="8">Zonas aisladas entre sí</text>
+<text x="304" y="274" fill="var(--text2)" font-size="8">Latencia &lt; 5ms entre zonas</text>
+<text x="304" y="290" fill="var(--text2)" font-size="8">Ej: asia-east1-a, us-west1-b</text>
+</svg>
+<div class="legend">40 regiones con 3+ zonas cada una. Ej: us-central1 tiene 4 zonas</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 3: Global, Regional, Zonal -->
+<div class="slide" data-i="3">
+<div class="split">
+<div class="narrative">
+<span class="badge">Capítulo 3</span>
+<div class="title">Global, Regional y Zonal</div>
+<p class="body">Los recursos en Google Cloud se clasifican por su <strong>alcance</strong>:</p>
+<p class="body"><strong>🌐 Global</strong> — Accesibles desde cualquier región y zona. Ej: imágenes de disco, redes VPC, firewalls.</p>
+<p class="body"><strong>📍 Regional</strong> — Acotados a una región específica. Ej: direcciones IP externas estáticas.</p>
+<p class="body"><strong>🎯 Zonal</strong> — Existen dentro de una zona particular. Ej: instancias de VM, discos persistentes.</p>
+<div class="nav"><button class="btn" onclick="go(2)">◀ Anterior</button><button class="btn" onclick="go(4)">Siguiente ▶</button></div>
+</div>
+<div class="visual">
+<div class="vcard">
+<div class="vlabel">Jerarquía de alcance</div>
+<svg viewBox="0 0 540 340" width="100%">
+<rect x="30" y="20" width="480" height="85" rx="12" fill="var(--blue)" opacity="0.04" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="6,3"/>
+<text x="270" y="46" text-anchor="middle" fill="var(--blue)" font-size="14" font-weight="700">🌐 Global</text>
+<rect x="60" y="58" width="100" height="28" rx="6" fill="var(--blue)" opacity="0.08" stroke="var(--blue)" stroke-width="0.4"/><text x="110" y="76" text-anchor="middle" fill="var(--blue)" font-size="8.5">Imágenes de disco</text>
+<rect x="175" y="58" width="100" height="28" rx="6" fill="var(--blue)" opacity="0.08" stroke="var(--blue)" stroke-width="0.4"/><text x="225" y="76" text-anchor="middle" fill="var(--blue)" font-size="8.5">Redes VPC</text>
+<rect x="290" y="58" width="100" height="28" rx="6" fill="var(--blue)" opacity="0.08" stroke="var(--blue)" stroke-width="0.4"/><text x="340" y="76" text-anchor="middle" fill="var(--blue)" font-size="8.5">Firewalls</text>
+<line x1="270" y1="108" x2="270" y2="130" stroke="var(--text2)" stroke-width="1.2"/><polygon points="266,128 270,136 274,128" fill="var(--text2)"/>
+<rect x="30" y="135" width="480" height="85" rx="12" fill="var(--green)" opacity="0.04" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="6,3"/>
+<text x="270" y="161" text-anchor="middle" fill="var(--green)" font-size="14" font-weight="700">📍 Regional</text>
+<rect x="130" y="175" width="220" height="28" rx="6" fill="var(--green)" opacity="0.08" stroke="var(--green)" stroke-width="0.4"/><text x="240" y="193" text-anchor="middle" fill="var(--green)" font-size="8.5">Direcciones IP externas estáticas</text>
+<line x1="270" y1="223" x2="270" y2="245" stroke="var(--text2)" stroke-width="1.2"/><polygon points="266,243 270,251 274,243" fill="var(--text2)"/>
+<rect x="30" y="250" width="480" height="85" rx="12" fill="var(--yellow)" opacity="0.04" stroke="var(--yellow)" stroke-width="1.5" stroke-dasharray="6,3"/>
+<text x="270" y="276" text-anchor="middle" fill="var(--yellow)" font-size="14" font-weight="700">🎯 Zonal</text>
+<rect x="80" y="290" width="100" height="28" rx="6" fill="var(--yellow)" opacity="0.08" stroke="var(--yellow)" stroke-width="0.4"/><text x="130" y="308" text-anchor="middle" fill="var(--yellow)" font-size="8.5">Instancias VM</text>
+<rect x="195" y="290" width="100" height="28" rx="6" fill="var(--yellow)" opacity="0.08" stroke="var(--yellow)" stroke-width="0.4"/><text x="245" y="308" text-anchor="middle" fill="var(--yellow)" font-size="8.5">Discos</text>
+<rect x="310" y="290" width="120" height="28" rx="6" fill="var(--yellow)" opacity="0.08" stroke="var(--yellow)" stroke-width="0.4"/><text x="370" y="308" text-anchor="middle" fill="var(--yellow)" font-size="8.5">Tipos de máquina</text>
+</svg>
+<div class="legend">Los recursos globales contienen regionales, que contienen zonales</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 4: Proyectos -->
+<div class="slide" data-i="4">
+<div class="split">
+<div class="narrative">
+<span class="badge">Capítulo 4</span>
+<div class="title">Proyectos: La Unidad Organizativa</div>
+<p class="body">Todo recurso en Google Cloud pertenece a un <strong>proyecto</strong>. Es la entidad organizativa fundamental con configuraciones, permisos y metadatos.</p>
+<p class="body">Cada proyecto tiene tres identificadores:</p>
+<p class="body"><strong>Nombre</strong> — Lo eliges tú (ej: "Mi App")<br><strong>ID</strong> — Único global, lo creas tú o GCP (ej: <code>mi-app-123</code>)<br><strong>Número</strong> — Asignado por GCP (ej: <code>123456789012</code>)</p>
+<p class="body">Los proyectos actúan como <strong>namespace</strong>: los recursos dentro de un proyecto deben tener nombres únicos, pero puedes reutilizar nombres entre proyectos.</p>
+<div class="nav"><button class="btn" onclick="go(3)">◀ Anterior</button><button class="btn" onclick="go(5)">Siguiente ▶</button></div>
+</div>
+<div class="visual">
+<div class="vcard">
+<div class="vlabel">Google Cloud Console — Proyecto</div>
+<svg viewBox="0 0 540 310" width="100%">
+<rect x="0" y="0" width="540" height="300" rx="10" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.8"/>
+<rect x="0" y="0" width="540" height="28" rx="10" fill="var(--bg2)"/><rect x="0" y="20" width="540" height="8" fill="var(--bg2)"/>
+<circle cx="16" cy="14" r="4" fill="#FF5F57"/><circle cx="30" cy="14" r="4" fill="#FFBD2E"/><circle cx="44" cy="14" r="4" fill="#28C840"/>
+<rect x="0" y="28" width="540" height="24" fill="var(--bg)"/>
+<text x="14" y="44" fill="var(--blue)" font-size="10" font-weight="600">Google Cloud Platform</text>
+<text x="155" y="44" fill="var(--text2)" font-size="9">Dashboard</text><text x="235" y="44" fill="var(--text2)" font-size="9">Marketplace</text>
+<text x="315" y="44" fill="var(--text2)" font-size="9">IAM</text><text x="365" y="44" fill="var(--text2)" font-size="9">Billing</text>
+<rect x="14" y="60" width="512" height="40" rx="5" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.4"/>
+<text x="26" y="76" fill="var(--text2)" font-size="8">Proyecto actual</text>
+<text x="26" y="92" fill="var(--blue)" font-size="10" font-weight="600">Mi Primer Proyecto</text>
+<rect x="14" y="112" width="160" height="74" rx="7" fill="var(--bg2)" stroke="var(--border)" stroke-width="0.4"/>
+<text x="94" y="132" text-anchor="middle" fill="var(--text2)" font-size="8">Nombre del proyecto</text>
+<text x="94" y="156" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">Mi Primer Proyecto</text>
+<text x="94" y="174" text-anchor="middle" fill="var(--green)" font-size="7">Tú lo eliges</text>
+<rect x="186" y="112" width="160" height="74" rx="7" fill="var(--bg2)" stroke="var(--border)" stroke-width="0.4"/>
+<text x="266" y="132" text-anchor="middle" fill="var(--text2)" font-size="8">ID del proyecto</text>
+<text x="266" y="156" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">mi-primer-proy</text>
+<text x="266" y="174" text-anchor="middle" fill="var(--yellow)" font-size="7">Único global</text>
+<rect x="358" y="112" width="168" height="74" rx="7" fill="var(--bg2)" stroke="var(--border)" stroke-width="0.4"/>
+<text x="442" y="132" text-anchor="middle" fill="var(--text2)" font-size="8">Número de proyecto</text>
+<text x="442" y="156" text-anchor="middle" fill="var(--text)" font-size="12" font-weight="600">123456789012</text>
+<text x="442" y="174" text-anchor="middle" fill="var(--cyan)" font-size="7">Asignado por GCP</text>
+<rect x="14" y="198" width="512" height="80" rx="7" fill="var(--bg2)" stroke="var(--border)" stroke-width="0.4"/>
+<text x="28" y="218" fill="var(--blue)" font-size="10" font-weight="600">Recursos en este proyecto</text>
+<rect x="28" y="232" width="90" height="32" rx="4" fill="var(--blue)" opacity="0.06" stroke="var(--blue)" stroke-width="0.4"/><text x="73" y="252" text-anchor="middle" fill="var(--blue)" font-size="8">Compute Engine</text>
+<rect x="126" y="232" width="90" height="32" rx="4" fill="var(--green)" opacity="0.06" stroke="var(--green)" stroke-width="0.4"/><text x="171" y="252" text-anchor="middle" fill="var(--green)" font-size="8">Cloud Storage</text>
+<rect x="224" y="232" width="90" height="32" rx="4" fill="var(--yellow)" opacity="0.06" stroke="var(--yellow)" stroke-width="0.4"/><text x="269" y="252" text-anchor="middle" fill="var(--yellow)" font-size="8">VPC Network</text>
+<rect x="322" y="232" width="90" height="32" rx="4" fill="var(--cyan)" opacity="0.06" stroke="var(--cyan)" stroke-width="0.4"/><text x="367" y="252" text-anchor="middle" fill="var(--cyan)" font-size="8">Cloud SQL</text>
+</svg>
+<div class="legend">Cada proyecto tiene nombre, ID único y número asignado por GCP</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 5: 3 Formas de Interactuar -->
+<div class="slide" data-i="5">
+<div class="split">
+<div class="narrative">
+<span class="badge">Capítulo 5</span>
+<div class="title">3 Formas de Interactuar</div>
+<p class="body">Google Cloud te ofrece <strong>tres formas</strong> de gestionar servicios y recursos:</p>
+<p class="body"><strong>1. Google Cloud Console</strong> — Interfaz web gráfica para navegar y gestionar proyectos visualmente.</p>
+<p class="body"><strong>2. CLI de gcloud</strong> — Terminal potente. Instala el SDK o usa <strong>Cloud Shell</strong> desde el navegador sin instalar nada.</p>
+<p class="body"><strong>3. Bibliotecas cliente</strong> — APIs para Node.js, Python, Go, Java y más. Integración directa desde tu código.</p>
+<div class="nav"><button class="btn" onclick="go(4)">◀ Anterior</button><button class="btn" onclick="go(6)">Siguiente ▶</button></div>
+</div>
+<div class="visual">
+<div class="vcard">
+<div class="vlabel">Console · CLI · Client Libraries</div>
+<svg viewBox="0 0 540 320" width="100%">
+<rect x="14" y="10" width="100" height="26" rx="4" fill="var(--blue)" opacity="0.12"/><text x="64" y="28" text-anchor="middle" fill="var(--blue)" font-size="9" font-weight="600">Console</text>
+<rect x="118" y="10" width="100" height="26" rx="4" fill="var(--bg3)"/><text x="168" y="28" text-anchor="middle" fill="var(--text2)" font-size="9">CLI</text>
+<rect x="222" y="10" width="100" height="26" rx="4" fill="var(--bg3)"/><text x="272" y="28" text-anchor="middle" fill="var(--text2)" font-size="9">Client Libraries</text>
+<rect x="14" y="40" width="512" height="260" rx="8" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.5"/>
+<rect x="28" y="54" width="110" height="20" rx="4" fill="var(--blue)" opacity="0.08"/><text x="83" y="68" text-anchor="middle" fill="var(--blue)" font-size="8">Compute Engine</text>
+<rect x="146" y="54" width="110" height="20" rx="4" fill="transparent"/><text x="201" y="68" text-anchor="middle" fill="var(--text2)" font-size="8">Cloud Storage</text>
+<rect x="264" y="54" width="110" height="20" rx="4" fill="transparent"/><text x="319" y="68" text-anchor="middle" fill="var(--text2)" font-size="8">VPC network</text>
+<rect x="28" y="84" width="484" height="22" rx="3" fill="var(--bg)"/><text x="36" y="100" fill="var(--text2)" font-size="7">Nombre</text><text x="156" y="100" fill="var(--text2)" font-size="7">Zona</text><text x="286" y="100" fill="var(--text2)" font-size="7">Tipo</text><text x="416" y="100" fill="var(--text2)" font-size="7">Estado</text>
+<rect x="28" y="110" width="484" height="22" rx="3" fill="var(--bg3)"/><text x="36" y="126" fill="var(--text)" font-size="8">instance-1</text><text x="156" y="126" fill="var(--text2)" font-size="8">us-central1-a</text><text x="286" y="126" fill="var(--text2)" font-size="8">e2-micro</text><text x="416" y="126" fill="var(--green)" font-size="8">● Running</text>
+<rect x="28" y="136" width="484" height="22" rx="3" fill="var(--bg3)"/><text x="36" y="152" fill="var(--text)" font-size="8">instance-2</text><text x="156" y="152" fill="var(--text2)" font-size="8">us-west1-b</text><text x="286" y="152" fill="var(--text2)" font-size="8">e2-standard-2</text><text x="416" y="152" fill="var(--green)" font-size="8">● Running</text>
+<rect x="28" y="162" width="484" height="22" rx="3" fill="var(--bg3)"/><text x="36" y="178" fill="var(--text)" font-size="8">instance-3</text><text x="156" y="178" fill="var(--text2)" font-size="8">europe-west1-b</text><text x="286" y="178" fill="var(--text2)" font-size="8">e2-small</text><text x="416" y="178" fill="var(--text2)" font-size="8">Stopped</text>
+<rect x="28" y="196" width="484" height="44" rx="6" fill="hsl(220,26%,10%)" stroke="var(--border)" stroke-width="0.4"/>
+<text x="38" y="214" fill="var(--green)" font-family="monospace" font-size="9">$ gcloud compute instances list</text>
+<text x="38" y="232" fill="var(--text2)" font-family="monospace" font-size="8">NAME         ZONE            MACHINE_TYPE    STATUS</text>
+<!-- Hotspot -->
+<circle cx="482" cy="62" r="8" fill="var(--blue)" opacity="0.15" stroke="var(--blue)" stroke-width="1.2" style="cursor:pointer"/><text x="482" y="65" text-anchor="middle" fill="var(--blue)" font-size="9" font-weight="700" style="cursor:pointer">?</text>
+</svg>
+<div class="legend">La consola web es el punto de entrada visual. CLI y bibliotecas ofrecen automatización.</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 6: Cuenta Gratuita $300 -->
+<div class="slide" data-i="6">
+<div class="split">
+<div class="narrative">
+<span class="badge">Capítulo 6</span>
+<div class="title">Cuenta Gratuita $300</div>
+<p class="body">Google Cloud ofrece <strong>$300 USD en crédito gratuito</strong> para nuevos clientes, válido por <strong>90 días</strong>. Sin costo hasta que decidas actualizar.</p>
+<p class="body"><strong>Más de 20 productos</strong> tienen nivel gratuito perpetuo: Compute Engine (1 VM f1-micro/mes), Cloud Storage (5 GB), BigQuery (1 TB/mes).</p>
+<p class="body">Usa la <strong>Calculadora de Precios</strong> para estimar costos antes de desplegar. El modelo es <em>pay-as-you-go</em> — pagas por segundo, solo por lo que usas.</p>
+<div class="nav"><button class="btn" onclick="go(5)">◀ Anterior</button><button class="btn" onclick="go(7)">Siguiente ▶</button></div>
+</div>
+<div class="visual">
+<div class="vcard">
+<div class="vlabel">Free Trial · Precios</div>
+<svg viewBox="0 0 540 330" width="100%">
+<rect x="20" y="16" width="500" height="100" rx="16" fill="var(--blue)" opacity="0.06" stroke="var(--blue)" stroke-width="1" stroke-dasharray="4,4"/>
+<text x="270" y="54" text-anchor="middle" fill="var(--text)" font-size="26" font-weight="700">$300 USD</text>
+<text x="270" y="76" text-anchor="middle" fill="var(--text2)" font-size="13">Crédito gratuito por 90 días</text>
+<text x="270" y="96" text-anchor="middle" fill="var(--text2)" font-size="11">Sin compromiso · Sin cargo automático</text>
+<rect x="195" y="102" width="150" height="32" rx="16" fill="var(--blue)" opacity="0.9"/><text x="270" y="123" text-anchor="middle" fill="#fff" font-size="11" font-weight="600">Empezar gratis →</text>
+<rect x="20" y="134" width="160" height="72" rx="8" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.4"/>
+<text x="100" y="160" text-anchor="middle" fill="var(--green)" font-size="24">♾️</text><text x="100" y="182" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="600">20+ free tier</text><text x="100" y="196" text-anchor="middle" fill="var(--text2)" font-size="8">Siempre gratis</text>
+<rect x="190" y="134" width="160" height="72" rx="8" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.4"/>
+<text x="270" y="160" text-anchor="middle" fill="var(--yellow)" font-size="24">⏱️</text><text x="270" y="182" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="600">Pago/segundo</text><text x="270" y="196" text-anchor="middle" fill="var(--text2)" font-size="8">Solo por lo que usas</text>
+<rect x="360" y="134" width="160" height="72" rx="8" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.4"/>
+<text x="440" y="160" text-anchor="middle" fill="var(--cyan)" font-size="24">🧮</text><text x="440" y="182" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="600">Calculadora</text><text x="440" y="196" text-anchor="middle" fill="var(--text2)" font-size="8">Estima costos</text>
+<rect x="20" y="220" width="500" height="70" rx="8" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.4"/>
+<text x="36" y="242" fill="var(--text2)" font-size="8">Servicio</text><text x="196" y="242" fill="var(--text2)" font-size="8">Free Tier</text><text x="356" y="242" fill="var(--text2)" font-size="8">Desde</text>
+<line x1="36" y1="248" x2="476" y2="248" stroke="var(--border)" stroke-width="0.4"/>
+<text x="36" y="264" fill="var(--text)" font-size="9">Compute Engine</text><text x="196" y="264" fill="var(--green)" font-size="9">1 VM f1-micro/mes</text><text x="356" y="264" fill="var(--text2)" font-size="9">$0.0079/hora</text>
+<text x="36" y="280" fill="var(--text)" font-size="9">Cloud Storage</text><text x="196" y="280" fill="var(--green)" font-size="9">5 GB/mes</text><text x="356" y="280" fill="var(--text2)" font-size="9">$0.020/GB</text>
+</svg>
+<div class="legend">$300 USD gratis por 90 días + 20+ productos con nivel gratuito perpetuo</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 7: Cómo Registrarse -->
+<div class="slide" data-i="7">
+<div class="split">
+<div class="narrative">
+<span class="badge">Capítulo 7</span>
+<div class="title">Cómo Registrarse</div>
+<p class="body">1. Ve a <strong>console.cloud.google.com/freetrial</strong><br>2. Inicia sesión con tu cuenta de Google (Gmail)<br>3. Completa tu perfil: país, nombre, dirección<br>4. Agrega una <strong>tarjeta de crédito/débito</strong> para verificar tu identidad</p>
+<p class="body">⚠️ <strong>No te cobrarán</strong> hasta que actives la facturación después de los 90 días o superes el crédito de $300. Puedes configurar <strong>alertas de presupuesto</strong> para controlar gastos.</p>
+<p class="body">✅ Aceptan tarjetas prepagas y cuentas sin historial crediticio en la mayoría de países.</p>
+<div class="nav"><button class="btn" onclick="go(6)">◀ Anterior</button><button class="btn" onclick="go(8)">Siguiente ▶</button></div>
+</div>
+<div class="visual">
+<div class="vcard">
+<div class="vlabel">Proceso de registro</div>
+<svg viewBox="0 0 540 300" width="100%">
+<rect x="20" y="20" width="500" height="260" rx="12" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.5"/>
+<text x="270" y="50" text-anchor="middle" fill="var(--blue)" font-size="12" font-weight="600">Pasos para registrarse</text>
+<!-- Step 1 -->
+<rect x="40" y="68" width="460" height="46" rx="8" fill="var(--bg2)" stroke="var(--border)" stroke-width="0.4"/>
+<circle cx="60" cy="91" r="12" fill="var(--blue)" opacity="0.15"/><text x="60" y="95" text-anchor="middle" fill="var(--blue)" font-size="11" font-weight="700">1</text>
+<text x="86" y="88" fill="var(--text)" font-size="10" font-weight="500">Ir a console.cloud.google.com/freetrial</text>
+<text x="86" y="104" fill="var(--text2)" font-size="8">Abre el enlace en tu navegador</text>
+<!-- Step 2 -->
+<rect x="40" y="122" width="460" height="46" rx="8" fill="var(--bg2)" stroke="var(--border)" stroke-width="0.4"/>
+<circle cx="60" cy="145" r="12" fill="var(--blue)" opacity="0.15"/><text x="60" y="149" text-anchor="middle" fill="var(--blue)" font-size="11" font-weight="700">2</text>
+<text x="86" y="142" fill="var(--text)" font-size="10" font-weight="500">Inicia sesión con tu cuenta de Google</text>
+<text x="86" y="158" fill="var(--text2)" font-size="8">Cualquier cuenta Gmail funciona</text>
+<!-- Step 3 -->
+<rect x="40" y="176" width="460" height="46" rx="8" fill="var(--bg2)" stroke="var(--border)" stroke-width="0.4"/>
+<circle cx="60" cy="199" r="12" fill="var(--blue)" opacity="0.15"/><text x="60" y="203" text-anchor="middle" fill="var(--blue)" font-size="11" font-weight="700">3</text>
+<text x="86" y="196" fill="var(--text)" font-size="10" font-weight="500">Completa tu perfil + tarjeta de crédito</text>
+<text x="86" y="212" fill="var(--text2)" font-size="8">Solo para verificación. No habrá cobros.</text>
+<!-- Step 4 -->
+<rect x="40" y="230" width="460" height="36" rx="8" fill="var(--green)" opacity="0.08" stroke="var(--green)" stroke-width="0.5"/>
+<text x="270" y="253" text-anchor="middle" fill="var(--green)" font-size="11" font-weight="600">✅  ¡Ya tienes $300 USD para explorar!</text>
+</svg>
+<div class="legend">Tarda ~5 minutos. Necesitas una cuenta de Google y una tarjeta para verificación</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 8: Alertas de Presupuesto -->
+<div class="slide" data-i="8">
+<div class="split">
+<div class="narrative">
+<span class="badge">Capítulo 8</span>
+<div class="title">Alertas de Presupuesto</div>
+<p class="body">Configura <strong>alertas de presupuesto</strong> para recibir notificaciones antes de superar tu límite de gasto:</p>
+<p class="body">1. Ve a <strong>Billing &gt; Budgets &gt; Create Budget</strong><br>2. Define un monto (ej: $5 USD)<br>3. Configura alertas en <strong>50%, 90% y 100%</strong><br>4. Recibirás emails y notificaciones en Console</p>
+<p class="body">Esto te permite <strong>controlar costos</strong> y evitar sorpresas. Las alertas detectan tendencias de gasto basadas en el uso actual proyectado.</p>
+<div class="nav"><button class="btn" onclick="go(7)">◀ Anterior</button><button class="btn" onclick="go(9)">Siguiente ▶</button></div>
+</div>
+<div class="visual">
+<div class="vcard">
+<div class="vlabel">Alertas de Presupuesto</div>
+<svg viewBox="0 0 540 300" width="100%">
+<rect x="20" y="16" width="500" height="260" rx="12" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.5"/>
+<text x="270" y="44" text-anchor="middle" fill="var(--blue)" font-size="12" font-weight="600">Configuración de alertas</text>
+<rect x="40" y="62" width="460" height="30" rx="6" fill="var(--bg2)" stroke="var(--border)" stroke-width="0.3"/>
+<text x="56" y="82" fill="var(--text2)" font-size="9">Nombre del presupuesto</text>
+<text x="340" y="82" fill="var(--text)" font-size="9" font-weight="500">Mi Presupuesto - GCP</text>
+<rect x="40" y="100" width="460" height="30" rx="6" fill="var(--bg2)" stroke="var(--border)" stroke-width="0.3"/>
+<text x="56" y="120" fill="var(--text2)" font-size="9">Monto límite</text>
+<text x="340" y="120" fill="var(--text)" font-size="9" font-weight="500">$5.00 USD</text>
+<rect x="40" y="138" width="460" height="30" rx="6" fill="var(--bg2)" stroke="var(--border)" stroke-width="0.3"/>
+<text x="56" y="158" fill="var(--text2)" font-size="9">Proyectos incluidos</text>
+<text x="340" y="158" fill="var(--text)" font-size="9">Todos los proyectos</text>
+<!-- Alert thresholds -->
+<text x="270" y="194" text-anchor="middle" fill="var(--text2)" font-size="9">Umbrales de alerta</text>
+<rect x="100" y="208" width="60" height="28" rx="14" fill="var(--green)" opacity="0.12" stroke="var(--green)" stroke-width="0.5"/>
+<text x="130" y="226" text-anchor="middle" fill="var(--green)" font-size="10" font-weight="600">50%</text>
+<rect x="180" y="208" width="60" height="28" rx="14" fill="var(--yellow)" opacity="0.12" stroke="var(--yellow)" stroke-width="0.5"/>
+<text x="210" y="226" text-anchor="middle" fill="var(--yellow)" font-size="10" font-weight="600">90%</text>
+<rect x="260" y="208" width="60" height="28" rx="14" fill="var(--red)" opacity="0.12" stroke="var(--red)" stroke-width="0.5"/>
+<text x="290" y="226" text-anchor="middle" fill="var(--red)" font-size="10" font-weight="600">100%</text>
+<text x="270" y="260" text-anchor="middle" fill="var(--text2)" font-size="8">Recibirás emails + notificaciones en Console cuando se alcance cada umbral</text>
+</svg>
+<div class="legend">Configura $5 USD con 3 umbrales: 50%, 90% y 100%</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 9: Desactivar Facturación -->
+<div class="slide" data-i="9">
+<div class="split">
+<div class="narrative">
+<span class="badge">Capítulo 9</span>
+<div class="title">Desactivar Facturación</div>
+<p class="body">Si quieres <strong>evitar cargos</strong> después del free trial, tienes 3 opciones:</p>
+<p class="body"><strong>1. Cerrar proyecto</strong> — Shutdown completo. Todos los recursos se eliminan.</p>
+<p class="body"><strong>2. Eliminar recursos manualmente</strong> — Borra VMs, storage, etc. El proyecto queda vacío pero activo.</p>
+<p class="body"><strong>3. Desactivar facturación</strong> — Solo funciona si no hay recursos que consuman. GCP requiere facturación activa para usar servicios.</p>
+<p class="body">✅ <strong>Recomendado:</strong> Cierra el proyecto desde IAM &gt; Settings &gt; Shut Down. Así no olvidas ningún recurso.</p>
+<div class="nav"><button class="btn" onclick="go(8)">◀ Anterior</button><button class="btn" onclick="go(10)">Siguiente ▶</button></div>
+</div>
+<div class="visual">
+<div class="vcard">
+<div class="vlabel">Opciones para evitar cargos</div>
+<svg viewBox="0 0 540 300" width="100%">
+<rect x="20" y="16" width="500" height="260" rx="12" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.5"/>
+<!-- Option 1 -->
+<rect x="30" y="40" width="480" height="60" rx="8" fill="var(--bg2)" stroke="var(--blue)" stroke-width="0.6"/>
+<circle cx="52" cy="70" r="10" fill="var(--blue)" opacity="0.15"/><text x="52" y="74" text-anchor="middle" fill="var(--blue)" font-size="11" font-weight="700">1</text>
+<text x="76" y="66" fill="var(--text)" font-size="10" font-weight="600">Cerrar proyecto completo</text>
+<text x="76" y="84" fill="var(--text2)" font-size="8">Elimina todo. No olvidas ningún recurto. Irreversible.</text>
+<!-- Option 2 -->
+<rect x="30" y="110" width="480" height="60" rx="8" fill="var(--bg2)" stroke="var(--yellow)" stroke-width="0.6"/>
+<circle cx="52" cy="140" r="10" fill="var(--yellow)" opacity="0.15"/><text x="52" y="144" text-anchor="middle" fill="var(--yellow)" font-size="11" font-weight="700">2</text>
+<text x="76" y="136" fill="var(--text)" font-size="10" font-weight="600">Eliminar recursos manualmente</text>
+<text x="76" y="154" fill="var(--text2)" font-size="8">Borras VM, storage, etc. El proyecto queda vacío pero activo.</text>
+<!-- Option 3 -->
+<rect x="30" y="180" width="480" height="60" rx="8" fill="var(--bg2)" stroke="var(--red)" stroke-width="0.6"/>
+<circle cx="52" cy="210" r="10" fill="var(--red)" opacity="0.15"/><text x="52" y="214" text-anchor="middle" fill="var(--red)" font-size="11" font-weight="700">3</text>
+<text x="76" y="206" fill="var(--text)" font-size="10" font-weight="600">Desactivar facturación</text>
+<text x="76" y="224" fill="var(--text2)" font-size="8">Solo funciona si no hay recursos activos. GCP exige billing para servicios.</text>
+<rect x="120" y="254" width="380" height="20" rx="4" fill="var(--green)" opacity="0.08"/>
+<text x="310" y="268" text-anchor="middle" fill="var(--green)" font-size="9">✅ Recomendado: Opción 1 — Cerrar proyecto desde IAM &gt; Settings</text>
+</svg>
+<div class="legend">3 estrategias para no pagar después del free trial. La opción 1 es la más segura.</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 10: Cloud Shell -->
+<div class="slide" data-i="10">
+<div class="split">
+<div class="narrative">
+<span class="badge">Capítulo 10</span>
+<div class="title">Cloud Shell</div>
+<p class="body"><strong>Cloud Shell</strong> es una terminal en el navegador con <strong>gcloud preinstalado</strong>. No necesitas instalar nada en tu computadora.</p>
+<p class="body">Incluye: VM temporal de Compute Engine · Editor de código integrado · 5 GB de disco persistente · gcloud CLI · Python, Node.js, Go, Java, Ruby, .NET · Vista previa web · Autorización automática</p>
+<div class="code"><span class="pn">$</span> <span class="cm"># Crear una VM desde Cloud Shell</span><br><span class="pn">$</span> gcloud compute instances create mi-vm \<br>  --zone=us-central1-a --machine-type=e2-micro</div>
+<p class="body">Ábrelo desde <strong>console.cloud.google.com</strong> → ícono de terminal (&gt;_) en la barra superior.</p>
+<div class="nav"><button class="btn" onclick="go(9)">◀ Anterior</button><button class="btn" onclick="go(11)">Siguiente ▶</button></div>
+</div>
+<div class="visual">
+<div class="vcard">
+<div class="vlabel">Cloud Shell — Terminal en el navegador</div>
+<svg viewBox="0 0 540 300" width="100%">
+<rect x="10" y="10" width="520" height="270" rx="10" fill="hsl(220,26%,6%)" stroke="var(--border)" stroke-width="1"/>
+<!-- Top bar -->
+<rect x="10" y="10" width="520" height="32" rx="10" fill="var(--bg2)"/><rect x="10" y="32" width="520" height="6" fill="var(--bg2)"/>
+<circle cx="28" cy="26" r="4" fill="#FF5F57"/><circle cx="42" cy="26" r="4" fill="#FFBD2E"/><circle cx="56" cy="26" r="4" fill="#28C840"/>
+<text x="270" y="30" text-anchor="middle" fill="var(--text2)" font-size="9">Cloud Shell — gcp-storybook@cloudshell:~$</text>
+<!-- Terminal content -->
+<text x="22" y="62" fill="var(--green)" font-family="monospace" font-size="10">Welcome to Cloud Shell! Type "help" to get started.</text>
+<text x="22" y="82" fill="var(--text2)" font-family="monospace" font-size="10">gcp-storybook@cloudshell:~$</text>
+<text x="270" y="82" fill="var(--text)" font-family="monospace" font-size="10">gcloud compute instances list</text>
+<line x1="22" y1="90" x2="500" y2="90" stroke="var(--border)" stroke-width="0.3"/>
+<text x="22" y="108" fill="var(--text2)" font-family="monospace" font-size="9">NAME         ZONE            MACHINE_TYPE    STATUS</text>
+<text x="22" y="126" fill="var(--text)" font-family="monospace" font-size="9">my-instance  us-central1-a    e2-micro        RUNNING</text>
+<text x="22" y="144" fill="var(--text)" font-family="monospace" font-size="9">web-server   us-west1-b       e2-small        RUNNING</text>
+<line x1="22" y1="152" x2="500" y2="152" stroke="var(--border)" stroke-width="0.3"/>
+<text x="22" y="170" fill="var(--green)" font-family="monospace" font-size="10">gcp-storybook@cloudshell:~$</text>
+<text x="270" y="170" fill="var(--cyan)" font-family="monospace" font-size="10">_</text>
+<!-- Info badges -->
+<rect x="22" y="190" width="152" height="26" rx="4" fill="var(--blue)" opacity="0.06" stroke="var(--blue)" stroke-width="0.3"/><text x="98" y="207" text-anchor="middle" fill="var(--blue)" font-size="8">🖥️ VM temporal gratis</text>
+<rect x="182" y="190" width="152" height="26" rx="4" fill="var(--green)" opacity="0.06" stroke="var(--green)" stroke-width="0.3"/><text x="258" y="207" text-anchor="middle" fill="var(--green)" font-size="8">💾 5 GB persistente</text>
+<rect x="342" y="190" width="152" height="26" rx="4" fill="var(--cyan)" opacity="0.06" stroke="var(--cyan)" stroke-width="0.3"/><text x="418" y="207" text-anchor="middle" fill="var(--cyan)" font-size="8">🔧 SDK preinstalado</text>
+<rect x="22" y="224" width="492" height="36" rx="6" fill="var(--bg2)" stroke="var(--border)" stroke-width="0.3"/>
+<text x="32" y="242" fill="var(--yellow)" font-family="monospace" font-size="9">$ gcloud compute instances create mi-vm --zone=us-central1-a --machine-type=e2-micro</text>
+</svg>
+<div class="legend">Cloud Shell: terminal gratuita con gcloud, editor y 5 GB de almacenamiento</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SLIDE 11: Cierre -->
+<div class="slide" data-i="11">
+<div class="split">
+<div class="narrative">
+<span class="badge">Viaje completado</span>
+<div class="title" style="-webkit-text-fill-color:var(--blue);background:none">¡Lo lograste!</div>
+<p class="sub">Has completado el recorrido por los fundamentos de Google Cloud.</p>
+<p class="body" style="margin-bottom:12px"><strong>En este viaje aprendiste:</strong></p>
+<div style="margin-bottom:16px">
+<p class="body" style="margin-bottom:4px">✅ Qué es Google Cloud y su infraestructura global</p>
+<p class="body" style="margin-bottom:4px">✅ Regiones, zonas y alcance de recursos</p>
+<p class="body" style="margin-bottom:4px">✅ Proyectos como unidad organizativa</p>
+<p class="body" style="margin-bottom:4px">✅ Las 3 formas de interactuar con GCP</p>
+<p class="body" style="margin-bottom:4px">✅ Free Trial de $300 y cómo registrarse</p>
+<p class="body" style="margin-bottom:4px">✅ Alertas de presupuesto y cómo evitar cargos</p>
+<p class="body" style="margin-bottom:4px">✅ Cloud Shell y comandos básicos</p>
+</div>
+<p class="body">👉 <strong>Próximo paso:</strong> <a href="https://console.cloud.google.com/freetrial" target="_blank" style="color:var(--blue)">Activa tu Free Trial</a></p>
+<div class="nav"><button class="btn" onclick="go(10)">◀ Anterior</button><button class="btn btn-primary" onclick="go(0)">↺ Ver de nuevo</button></div>
+</div>
+<div class="visual">
+<div class="vcard" style="padding:0;border:none;background:transparent;box-shadow:none">
+<svg viewBox="0 0 420 360" width="100%">
+<circle cx="210" cy="150" r="56" fill="var(--green)" opacity="0.06" stroke="var(--green)" stroke-width="2"/>
+<path d="M186 150l16 16 28-32" fill="none" stroke="var(--green)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="210" y="240" text-anchor="middle" fill="var(--text)" font-size="15" font-weight="600">Completado</text>
+<text x="210" y="260" text-anchor="middle" fill="var(--text2)" font-size="10">12 de 12 capítulos</text>
+<rect x="30" y="280" width="82" height="34" rx="6" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.4"/><text x="71" y="301" text-anchor="middle" fill="var(--text2)" font-size="7">🌍 Mundo Cloud</text>
+<rect x="118" y="280" width="82" height="34" rx="6" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.4"/><text x="159" y="301" text-anchor="middle" fill="var(--text2)" font-size="7">🗺️ Reg/Zone</text>
+<rect x="206" y="280" width="82" height="34" rx="6" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.4"/><text x="247" y="301" text-anchor="middle" fill="var(--text2)" font-size="7">📁 Proyectos</text>
+<rect x="294" y="280" width="82" height="34" rx="6" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.4"/><text x="335" y="301" text-anchor="middle" fill="var(--text2)" font-size="7">🛠️ Interactuar</text>
+<rect x="74" y="318" width="82" height="28" rx="6" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.4"/><text x="115" y="337" text-anchor="middle" fill="var(--text2)" font-size="7">💰 Free Trial</text>
+<rect x="162" y="318" width="82" height="28" rx="6" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.4"/><text x="203" y="337" text-anchor="middle" fill="var(--text2)" font-size="7">⚙️ Alertas</text>
+<rect x="250" y="318" width="82" height="28" rx="6" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.4"/><text x="291" y="337" text-anchor="middle" fill="var(--text2)" font-size="7">💻 Cloud Shell</text>
+</svg>
+<div class="legend">Más recursos: <a href="https://cloud.google.com/docs" target="_blank" style="color:var(--blue)">cloud.google.com/docs</a></div>
+</div>
+</div>
+</div>
+</div>
+
+</div><!-- end slides -->
+
+<!-- Character -->
+<div class="chara" id="chara" onclick="charaTalk()">
+  <svg viewBox="0 0 52 52" width="52" height="52">
+    <circle cx="26" cy="26" r="24" fill="var(--blue)" opacity="0.1" stroke="var(--blue)" stroke-width="1.5"/>
+    <circle cx="26" cy="26" r="20" fill="hsla(210,100%,56%,0.06)"/>
+    <!-- Cloud shape -->
+    <path d="M16 30q0-6 6-7q2-5 8-4q3-4 8-2q3 0 4 4q4 1 4 6q2 2-1 5H17q-3-1-1-6z" fill="var(--blue)" opacity="0.15" stroke="var(--blue)" stroke-width="0.8"/>
+    <!-- Eyes -->
+    <circle cx="20" cy="24" r="2" fill="var(--blue)"/>
+    <circle cx="30" cy="24" r="2" fill="var(--blue)"/>
+    <!-- Smile -->
+    <path d="M20 30q4 4 10 0" fill="none" stroke="var(--blue)" stroke-width="1.2" stroke-linecap="round"/>
+    <!-- Blush -->
+    <circle cx="17" cy="28" r="2.5" fill="var(--blue)" opacity="0.08"/>
+    <circle cx="33" cy="28" r="2.5" fill="var(--blue)" opacity="0.08"/>
+  </svg>
+  <div class="chara-bubble" id="cb">¡Hola! Soy tu guía. Usa las flechas ← → para navegar.</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Controls bar -->
+<div class="controls">
+  <div class="c-left">
+    <span class="toggle on" id="tVoz" onclick="toggle('voz')">
+      <svg viewBox="0 0 20 20"><path d="M9 4l-4 4H1v4h4l4 4V4z"/><path d="M13 7c1.5 1.5 1.5 4 0 5.5M16 4c3 3 3 9 0 12" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+      <span class="ind"></span> Voz
+    </span>
+
+    <span class="toggle on" id="tEfectos" onclick="toggle('efectos')">
+      <svg viewBox="0 0 20 20"><path d="M10 2v16M4 6v8M16 6v8M2 10h4M14 10h4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      <span class="ind"></span> Efectos
+    </span>
+    <span class="toggle on" id="tAutoplay" onclick="toggle('auto')">
+      <svg viewBox="0 0 20 20"><polygon points="6,4 16,10 6,16" fill="currentColor"/></svg>
+      <span class="ind"></span> Auto
+    </span>
+  </div>
+  <div class="c-center">
+    <div class="pos" id="pos">1/12</div>
+    <div class="dots" id="dots"></div>
+  </div>
+  <div class="c-right" style="gap:8px">
+    <div class="speed" id="speedGroup">
+      <span data-s="5">5s</span>
+      <span data-s="8" class="on">8s</span>
+      <span data-s="12">12s</span>
+      <span data-s="20">20s</span>
+    </div>
+    <div class="map" id="navMap">
+      <span onclick="go(0)">00</span><span onclick="go(1)">01</span><span onclick="go(2)">02</span><span onclick="go(3)">03</span><span onclick="go(4)">04</span><span onclick="go(5)">05</span><span onclick="go(6)">06</span><span onclick="go(7)">07</span><span onclick="go(8)">08</span><span onclick="go(9)">09</span><span onclick="go(10)">10</span><span onclick="go(11)">11</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const TOTAL = 12;
+let cur = 0;
+let autoplayTimer = null;
+let autoplaySpeed = 8;
+let vozOn = true, efectosOn = true, autoOn = false;
+let audioPaused = false;
+let synth = window.speechSynthesis;
+let audioCtx = null;
+let audioUnlocked = false;
+
+function ensureAudio() {
+  if (audioUnlocked) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    audioUnlocked = true;
+  } catch(e) {}
+}
+
+const slides = document.querySelectorAll('.slide');
+const pf = document.getElementById('pf');
+const dotsEl = document.getElementById('dots');
+const posEl = document.getElementById('pos');
+const cb = document.getElementById('cb');
+const toast = document.getElementById('toast');
+
+// Build dots
+for (let i = 0; i < TOTAL; i++) {
+  const d = document.createElement('button');
+  d.className = 'd' + (i === 0 ? ' active' : '');
+  d.setAttribute('data-i', i);
+  d.onclick = () => go(i);
+  dotsEl.appendChild(d);
+}
+
+// Speed selector
+document.querySelectorAll('#speedGroup span').forEach(s => {
+  s.onclick = () => {
+    document.querySelectorAll('#speedGroup span').forEach(x => x.classList.remove('on'));
+    s.classList.add('on');
+    autoplaySpeed = parseInt(s.dataset.s);
+    if (autoOn) { resetAuto(); }
+  };
+});
+
+function go(i) {
+  if (i < 0 || i >= TOTAL || i === cur) return;
+  const dir = i > cur ? 'r' : 'l';
+  const exit = dir === 'r' ? 'exit-l' : 'exit-r';
+  slides[cur].classList.remove('active');
+  slides[cur].classList.add(exit);
+  setTimeout(() => slides[cur].classList.remove(exit), 400);
+  cur = i;
+  slides[cur].classList.add('active');
+  pf.style.width = ((cur / (TOTAL - 1)) * 100) + '%';
+  document.querySelectorAll('.d').forEach((d, idx) => d.classList.toggle('active', idx === cur));
+  document.querySelectorAll('.map span').forEach((m, idx) => m.classList.toggle('act', idx === cur));
+  posEl.textContent = (cur + 1) + '/' + TOTAL;
+  slides[cur].scrollTop = 0;
+  if (efectosOn) playEffect(1);
+  charaTalkAuto();
+  if (vozOn) speakCurrent();
+  if (autoOn) resetAuto();
+}
+
+const AUDIO_DIR = 'audios/';
+const SLIDE_AUDIO = [
+  '00-portada', '01-el-mundo-cloud', '02-regiones-y-zonas', '03-alcance-global-regional-zonal',
+  '04-proyectos', '05-3-formas-de-interactuar', '06-cuenta-gratuita-300', '07-como-registrarse',
+  '08-alertas-de-presupuesto', '09-desactivar-facturacion', '10-cloud-shell', '11-cierre'
+];
+let audioPlayer = null;
+function speakCurrent() {
+  if (!vozOn) return;
+  window.speechSynthesis.cancel();
+  if (audioPlayer) { audioPlayer.pause(); audioPlayer = null; }
+  // Try playing recorded audio first
+  const audioPath = AUDIO_DIR + SLIDE_AUDIO[cur] + '.mp3';
+  const tempAudio = new Audio();
+  tempAudio.preload = 'none';
+  // Check if file exists by attempting to load
+  tempAudio.src = audioPath;
+  tempAudio.oncanplaythrough = () => {
+    if (!vozOn) return;
+    audioPlayer = new Audio(audioPath);
+    audioPlayer.volume = 1;
+    audioPlayer.onended = () => { if (autoOn) scheduleAuto(); };
+    audioPlayer.play().catch(() => fallbackTTS());
+  };
+  tempAudio.onerror = () => fallbackTTS();
+  // Force load check
+  tempAudio.load();
+  function fallbackTTS() {
+    if (!vozOn) return;
+    const el = slides[cur].querySelector('.badge, .hero-badge');
+    const title = slides[cur].querySelector('.title');
+    const body = slides[cur].querySelector('.body');
+    let text = '';
+    if (el) text += el.textContent.trim() + '. ';
+    if (title) text += title.textContent.trim() + '. ';
+    if (body) text += body.textContent.trim().substring(0, 200);
+    if (!text) return;
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'es-MX';
+    utter.rate = 1.2;
+    utter.pitch = 1;
+    if (foundVoice) {
+      const fresh = synth.getVoices().find(v => v.name === foundVoice.name && v.lang === foundVoice.lang);
+      if (fresh) utter.voice = fresh;
+    }
+    utter.onend = () => { if (autoOn) scheduleAuto(); };
+    synth.speak(utter);
+  }
+}
+
+function charaTalk(msg) {
+  if (msg) { cb.textContent = msg; } else {
+    const msgs = [
+      '¿Sabías que puedes tener 1 VM gratis para siempre?',
+      'Con $300 USD puedes correr una VM ~3.5 meses sin parar.',
+      'Cloud Shell tiene gcloud ya instalado.',
+      'Cada proyecto tiene un ID único global.',
+      'Hay 40 regiones de GCP en el mundo.',
+      'Puedes configurar alertas de presupuesto desde $0.01.',
+      'Las zonas están aisladas entre sí para alta disponibilidad.'
+    ];
+    cb.textContent = msgs[Math.floor(Math.random() * msgs.length)];
+  }
+  cb.classList.add('show');
+  setTimeout(() => cb.classList.remove('show'), 4000);
+}
+
+function charaTalkAuto() {
+  const msgs = [
+    '¡Sigue así! Vas aprendiendo GCP.',
+    'Interesante, ¿verdad?',
+    'Puedes repetir cualquier capítulo.',
+    '¿Sabías que puedes abrir Cloud Shell gratis?'
+  ];
+  cb.textContent = msgs[Math.floor(Math.random() * msgs.length)];
+  cb.classList.add('show');
+  setTimeout(() => cb.classList.remove('show'), 3500);
+}
+
+function toastMsg(m) {
+  toast.textContent = m;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+function toggle(id) {
+  const el = document.getElementById('t' + id.charAt(0).toUpperCase() + id.slice(1));
+  if (id === 'voz') {
+    if (audioPlayer && !audioPlayer.paused) {
+      audioPlayer.pause();
+      audioPaused = true;
+      vozOn = false;
+    } else if (audioPlayer && audioPaused) {
+      audioPlayer.play();
+      audioPaused = false;
+      vozOn = true;
+    } else {
+      vozOn = !vozOn;
+      if (vozOn) speakCurrent();
+    }
+  } else if (id === 'efectos') { efectosOn = !efectosOn; }
+  else if (id === 'auto') {
+    autoOn = !autoOn;
+    if (autoOn) { resetAuto(); toastMsg('▶ Autoplay activado'); }
+    else { clearTimeout(autoplayTimer); toastMsg('⏸ Autoplay pausado'); }
+  }
+  el.classList.toggle('on');
+}
+
+function resetAuto() {
+  clearTimeout(autoplayTimer);
+  if (autoOn) { scheduleAuto(); }
+}
+
+function scheduleAuto() {
+  if (!autoOn) return;
+  autoplayTimer = setTimeout(() => {
+    if (cur < TOTAL - 1) go(cur + 1);
+    else { autoOn = false; document.getElementById('tAutoplay').classList.remove('on'); toastMsg('🎉 Viaje completado'); }
+  }, autoplaySpeed * 1000);
+}
+
+// Audio effects
+function playEffect(type) {
+  if (!efectosOn) return;
+  try {
+    ensureAudio();
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    if (type === 1) { // whoosh
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.2);
+      g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+    } else if (type === 2) { // pop
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+      g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+    } else if (type === 3) { // click
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.04, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+    }
+  } catch(e) {}
+}
+
+// Ambient music
+
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') { e.preventDefault(); if (cur < TOTAL - 1) go(cur + 1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); if (cur > 0) go(cur - 1); }
+  else if (e.key === ' ') { e.preventDefault(); if (vozOn) { synth.cancel(); speakCurrent(); } }
+  else if (e.key === 'f' || e.key === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
+  else if (e.key === 'Home') { e.preventDefault(); go(0); }
+  else if (e.key === 'End') { e.preventDefault(); go(TOTAL - 1); }
+});
+
+// Touch swipe
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.changedTouches[0].screenX; }, {passive:true});
+document.addEventListener('touchend', e => {
+  const dx = tx - e.changedTouches[0].screenX;
+  if (Math.abs(dx) > 50) {
+    if (dx > 0 && cur < TOTAL - 1) go(cur + 1);
+    else if (dx < 0 && cur > 0) go(cur - 1);
+  }
+}, {passive:true});
+
+// Voice loading — for TTS fallback
+let foundVoice = null;
+loadVoices();
+if ('onvoiceschanged' in synth) synth.onvoiceschanged = loadVoices;
+setTimeout(loadVoices, 2000);
+function loadVoices() {
+  const v = synth.getVoices();
+  if (v.length === 0) { setTimeout(loadVoices, 500); return; }
+  foundVoice = v.find(n => n.lang.startsWith('es-MX')) || v.find(n => n.lang.startsWith('es')) || null;
+}
+
+// Start with initial state
+pf.style.width = '0%';
+charaTalk('¡Bienvenido! Usa las flechas ← → para navegar entre capítulos.');
+// Trigger audio for the initial slide (portada)
+setTimeout(() => { if (vozOn) speakCurrent(); }, 500);
+
+// Click handlers for all interactive elements
+document.querySelectorAll('.nav .btn').forEach(b => {
+  b.addEventListener('click', e => {
+    ensureAudio();
+    if (efectosOn) playEffect(3);
+  });
+});
+document.querySelectorAll('.d').forEach(d => {
+  d.addEventListener('click', () => {
+    ensureAudio();
+    if (efectosOn) playEffect(2);
+  });
+});
+document.addEventListener('click', ensureAudio, { once: true });
+
+console.log('GCP Storybook loaded. 12 chapters. Enjoy!');
+</script>
+</body>
+</html>
