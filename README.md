@@ -1,4 +1,4 @@
-# 🎬 Google Cloud Storybook Interactivo
+# ☁️ Aprende qué es Google Cloud — Storybook Interactivo
 
 **Versión:** v0.6.0  
 **Idioma:** Español (Latinoamérica)  
@@ -31,7 +31,7 @@ Una vez subido el repositorio a GitHub, activá **GitHub Pages**:
 3. Branch: `main` / Carpeta: `/ (root)`
 4. Guardá y en segundos tendrás un link tipo:
    ```
-   https://tu-usuario.github.io/gcp-storybook/
+   https://lankamar.github.io/aprende-que-es-google-cloud/
    ```
 5. Ese link lo puede abrir cualquiera desde cualquier dispositivo
 
@@ -56,7 +56,7 @@ Una vez subido el repositorio a GitHub, activá **GitHub Pages**:
 ## 📂 Estructura del proyecto
 
 ```
-gcp-storybook/
+aprende-que-es-google-cloud/
 ├── index.html              ← App principal (todo en uno)
 ├── README.md               ← Este archivo
 ├── audios/
@@ -112,7 +112,7 @@ Para regenerar una voz:
 ## 🌐 Subir a GitHub (para Antigravity)
 
 ```
-git remote add origin https://github.com/TU_USUARIO/gcp-storybook.git
+git remote add origin https://github.com/lankamar/aprende-que-es-google-cloud.git
 git branch -M main
 git push -u origin main
 ```
