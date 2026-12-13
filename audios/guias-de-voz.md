@@ -16,7 +16,7 @@ Capítulo 1: El Mundo Cloud. Google Cloud es el conjunto de servicios cloud que 
 ---
 
 ## 02-regiones-y-zonas.mp3
-Capítulo 2: Recursos Físicos y Virtuales. Google Cloud combina recursos físicos, como servidores, discos y fibra, con recursos virtuales, como máquinas virtuales y redes definidas por software, en centros de datos mundiales. Cada ubicación es una región. Actualmente hay 40 regiones en África, Asia, Australia, Europa, Norteamérica, Sudamérica y Oriente Medio. Cada región contiene zonas aisladas entre sí. Esto da redundancia ante fallos y menor latencia para los usuarios finales.
+Capítulo 2: Recursos Físicos y Virtuales. Google Cloud combina recursos físicos, como servidores, discos y fibra, con recursos virtuales, como máquinas virtuales y redes definidas por software, en centros de datos mundiales. Cada ubicación es una región. Actualmente hay 43 regiones en África, Asia, Australia, Europa, Norteamérica, Sudamérica y Oriente Medio. Cada región contiene zonas aisladas entre sí. Esto da redundancia ante fallos y menor latencia para los usuarios finales.
 
 ---
 
@@ -36,7 +36,7 @@ Capítulo 5: Tres Formas de Interactuar. Google Cloud te ofrece tres formas de g
 ---
 
 ## 06-cuenta-gratuita-300.mp3
-Capítulo 6: Cuenta Gratuita de 300 Dólares. Google Cloud ofrece 300 dólares en crédito gratuito para nuevos clientes, válido por 90 días. Sin costo hasta que decidas actualizar. Más de 20 productos tienen nivel gratuito perpetuo, como Compute Engine con una máquina virtual f1-micro al mes, Cloud Storage con 5 gigabytes, y BigQuery con un terabyte al mes. Usa la calculadora de precios para estimar costos antes de desplegar. El modelo es de pago por segundo, solo por lo que usas.
+Capítulo 6: Cuenta Gratuita de 300 Dólares. Google Cloud ofrece 300 dólares en crédito gratuito para nuevos clientes, válido por 90 días. Sin costo hasta que decidas actualizar. Más de 20 productos tienen nivel gratuito perpetuo, como Compute Engine con una máquina virtual e2-micro al mes, Cloud Storage con 5 gigabytes, y BigQuery con un terabyte al mes. Usa la calculadora de precios para estimar costos antes de desplegar. El modelo es de pago por segundo, solo por lo que usas.
 
 ---
 

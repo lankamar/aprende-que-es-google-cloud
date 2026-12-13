@@ -1,146 +1,71 @@
-# ☁️ Aprende qué es Google Cloud — Storybook Interactivo
+# ☁️ Aprende qué es Google Cloud: storybook interactivo
 
-**Versión:** v0.6.0  
-**Idioma:** Español (Latinoamérica)  
-**Tipo:** Single-page application (HTML/CSS/JS) — Sin dependencias, sin servidor
+**Versión:** v0.7.0 · **Idioma:** español · **Demo:** https://lankamar.github.io/aprende-que-es-google-cloud/
 
----
+Una página única, en HTML, CSS y JavaScript sin frameworks, que explica los fundamentos de Google Cloud a quien empieza de cero: una portada, **10 capítulos** y un cierre, con diagramas en SVG, narración y navegación con teclado o con el dedo.
 
-## 📖 ¿Qué es esto?
+El contenido parte de la [documentación oficial de Google Cloud](https://cloud.google.com/docs/overview?hl=es). Los datos que cambian con el tiempo se verificaron el 13/12/2026: 43 regiones y 130 zonas, crédito de prueba de 300 USD por 90 días, y una VM `e2-micro` por mes en la capa gratuita.
 
-Un **storybook interactivo** que enseña los fundamentos de Google Cloud Platform (GCP) a través de 12 capítulos visuales con voz narrada, animaciones, efectos y navegación cinematográfica.
+## Por qué existe
 
-Está basado en el contenido oficial de [cloud.google.com/docs/overview](https://cloud.google.com/docs/overview?hl=es).
+La documentación oficial está pensada para quien ya sabe qué es una región o un proyecto. Este recorrido ordena los conceptos de entrada (nube, regiones y zonas, proyectos, formas de uso, cuenta gratuita, presupuesto, facturación y Cloud Shell) y pone el foco en lo que más asusta al principio: **cómo no recibir una factura inesperada**.
 
----
+## Capítulos
 
-## 🚀 ¿Cómo se usa?
+| # | Capítulo |
+|---|---|
+| 00 | Portada |
+| 01 | El mundo cloud |
+| 02 | Recursos físicos y virtuales (regiones y zonas) |
+| 03 | Global, regional y zonal |
+| 04 | Proyectos |
+| 05 | Tres formas de interactuar |
+| 06 | Cuenta gratuita de 300 USD |
+| 07 | Cómo registrarse |
+| 08 | Alertas de presupuesto |
+| 09 | Desactivar la facturación |
+| 10 | Cloud Shell |
+| 11 | Cierre |
 
-### Abrir directamente
-Solo necesitas el archivo `index.html`. No requiere instalación ni servidor.
+## Cómo se usa
 
-1. Abrí `index.html` en cualquier navegador moderno (Chrome, Edge, Brave, Arc)
-2. Hacé clic en **"Comenzar"** o usá las flechas del teclado
-3. Navegá los 12 capítulos con `← →` o haciendo clic en los dots/botones
-
-### Desde GitHub Pages (enlace público)
-Una vez subido el repositorio a GitHub, activá **GitHub Pages**:
-
-1. En tu repo, andá a **Settings → Pages**
-2. En "Source" seleccioná **"Deploy from a branch"**
-3. Branch: `main` / Carpeta: `/ (root)`
-4. Guardá y en segundos tendrás un link tipo:
-   ```
-   https://lankamar.github.io/aprende-que-es-google-cloud/
-   ```
-5. Ese link lo puede abrir cualquiera desde cualquier dispositivo
-
----
-
-## 🎮 Controles
+Abrí la demo, o descargá el repositorio y abrí `index.html`. Para la narración grabada hace falta también la carpeta `audios/`.
 
 | Control | Acción |
 |---|---|
-| `←` `→` | Navegar entre capítulos |
-| `Espacio` | Reproducir voz del capítulo actual |
+| `←` `→`, puntos o swipe | Cambiar de capítulo |
+| `Espacio` | Reproducir la narración del capítulo |
 | `F` | Pantalla completa |
-| `Home` / `End` | Ir al primer / último capítulo |
-| Clic en toggle **Voz** | Play / Pausa la narración |
-| Clic en toggle **Efectos** | Activar / desactivar sonidos |
-| Swipe táctil | Navegación con el dedo en móvil |
-| Dots inferiores | Saltar a cualquier capítulo |
-| Mapa numérico `00 01 02...` | Navegación rápida (solo pantallas grandes) |
+| `Home` / `End` | Primer / último capítulo |
+| Botones **Voz** y **Efectos** | Pausar la narración y activar o desactivar los sonidos |
+
+## Narración
+
+Cada capítulo tiene un MP3 grabado con Gemini TTS en Google AI Studio (`gemini-3.1-flash-tts-preview`); los guiones están en `audios/guias-de-voz.md`. Si falta un MP3, la página lee el título y el comienzo del texto con la voz del navegador (Web Speech API). Muchos navegadores bloquean el audio automático al abrir la página: la narración empieza al tocar `Espacio` o al cambiar de capítulo.
+
+## Estado y límites
+
+- **Audios por regrabar:** los MP3 de los capítulos 02 y 06 se grabaron con datos viejos: dicen «40 regiones» y «f1-micro». La página y los guiones ya están corregidos.
+- Sin conexión, la página funciona pero pierde la tipografía Inter, que se carga desde Google Fonts.
+- Las imágenes de `assets/` son de referencia: la página no las usa, porque todos los gráficos son SVG en línea.
+- Es material introductorio. Los precios y las condiciones de la capa gratuita cambian: conviene confirmarlos en la [página oficial](https://cloud.google.com/free) antes de crear recursos.
+
+## Historial
+
+- **0.7.0:** datos actualizados (regiones, zonas, `e2-micro`, facturación por segundo con mínimo de un minuto); arreglos:
+  - la animación de salida ya no queda pegada al slide;
+  - el audio se reproduce sin cargarse dos veces y sin caer a la voz del navegador cuando solo se bloqueó el autoplay;
+  - apagar la voz también corta la voz del navegador;
+  - se quitaron un botón «?» sin función y una errata («recurto»).
+  
+  También se agregaron una licencia MIT y una verificación automática.
+- **0.6.x:** README y publicación en GitHub Pages.
+- **0.5.0:** primera versión del storybook.
+
+## Licencia
+
+MIT. Ver `LICENSE`.
 
 ---
 
-## 📂 Estructura del proyecto
-
-```
-aprende-que-es-google-cloud/
-├── index.html              ← App principal (todo en uno)
-├── README.md               ← Este archivo
-├── audios/
-│   ├── 00-portada.mp3      ← Voz narrada (capítulo 0)
-│   ├── 01-el-mundo-cloud.mp3
-│   ├── ...
-│   └── 11-cierre.mp3
-├── assets/
-│   ├── hero.png
-│   ├── regions_zones.png
-│   ├── console_project.png
-│   ├── tres_formas.png
-│   └── cloud_shell.png
-└── audios/guias-de-voz.md  ← Guiones de texto para grabar las voces
-```
-
----
-
-## 🧱 Los 12 capítulos
-
-| # | Capítulo | Duración (aprox) |
-|---|---|---|
-| 00 | **Portada** | 15s |
-| 01 | El Mundo Cloud | 30s |
-| 02 | Recursos Físicos y Virtuales | 35s |
-| 03 | Global, Regional y Zonal | 25s |
-| 04 | Proyectos: La Unidad Organizativa | 35s |
-| 05 | 3 Formas de Interactuar | 35s |
-| 06 | Cuenta Gratuita $300 USD | 40s |
-| 07 | Cómo Registrarse | 35s |
-| 08 | Alertas de Presupuesto | 35s |
-| 09 | Desactivar Facturación | 40s |
-| 10 | Cloud Shell | 35s |
-| 11 | Cierre | 30s |
-
-**Tiempo total estimado:** ~6 minutos escuchando todo
-
----
-
-## 🎤 Voces
-
-Las narraciones están grabadas con **Gemini TTS** (Google AI Studio) usando el modelo `gemini-3.1-flash-tts-preview`. Los archivos `.mp3` están en la carpeta `audios/`.
-
-Si falta un archivo de audio, el sistema **fallback automáticamente** a la voz TTS del navegador (Web Speech API).
-
-Para regenerar una voz:
-1. Andá a [aistudio.google.com/generate-speech](https://aistudio.google.com/generate-speech?model=gemini-3.1-flash-tts-preview)
-2. Pegá el texto de `audios/guias-de-voz.md`
-3. Descargá el `.mp3` y reemplazalo en la carpeta `audios/`
-
----
-
-## 🌐 Subir a GitHub (para Antigravity)
-
-```
-git remote add origin https://github.com/lankamar/aprende-que-es-google-cloud.git
-git branch -M main
-git push -u origin main
-```
-
-Luego activar **GitHub Pages** en Settings → Pages → Source: Deploy from branch `main` → `/ (root)`.
-
----
-
-## 🛠️ Tecnologías
-
-- **HTML5 + CSS3 + JavaScript vanilla** — Sin frameworks
-- **Web Speech API** — TTS fallback
-- **Web Audio API** — Efectos sonoros
-- **Google Fonts** (Inter) — Tipografía
-- **Inline SVG** — Gráficos, diagramas e íconos
-- **Audio MP3** — Voz narrada pregrabada
-
----
-
-## 📝 Notas técnicas
-
-- Los audios MP3 se cargan desde `audios/`. Si el archivo no existe, el sistema usa TTS del navegador como respaldo.
-- El proyecto es **100% offline** si los audios están descargados.
-- Compatible con Chrome, Edge, Brave, Arc, Safari y Firefox (versiones recientes).
-- En móvil, el layout colapsa a vertical (visual arriba, texto abajo).
-
----
-
-## 📦 Licencia
-
-Proyecto educativo de código abierto.
+*Investigación de Marcelo, basada en evidencia y a la espera de la revisión de sus pares.*

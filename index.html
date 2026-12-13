@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Google Cloud Storybook Interactivo</title>
-<meta name="version" content="v0.6.0">
+<meta name="version" content="v0.7.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -157,7 +157,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
 <div class="nav" style="margin-top:28px"><span></span><button class="btn btn-primary" onclick="go(1)">Comenzar ▶</button></div>
 </div>
 <div class="visual">
-<svg viewBox="0 0 400 400" width="100%" max-width="360" style="opacity:0.8">
+<svg viewBox="0 0 400 400" width="100%" style="opacity:0.8;max-width:360px">
 <defs><radialGradient id="gg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1A73E8" stop-opacity="0.1"/><stop offset="100%" stop-color="#1A73E8" stop-opacity="0"/></radialGradient></defs>
 <circle cx="200" cy="200" r="180" fill="url(#gg)"/>
 <ellipse cx="200" cy="200" rx="90" ry="90" fill="none" stroke="var(--border)" stroke-width="0.8"/>
@@ -173,7 +173,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
 <circle cx="160" cy="240" r="3" fill="var(--cyan)"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.1s" repeatCount="indefinite"/></circle>
 <circle cx="240" cy="255" r="3" fill="var(--cyan)"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.9s" repeatCount="indefinite"/></circle>
 <circle cx="200" cy="200" r="4" fill="var(--blue)"><animate attributeName="r" values="3;6;3" dur="3s" repeatCount="indefinite"/></circle>
-<text x="200" y="365" text-anchor="middle" fill="var(--text2)" font-size="10">40 regiones · 121 zonas · 200+ países</text>
+<text x="200" y="365" text-anchor="middle" fill="var(--text2)" font-size="10">43 regiones · 130 zonas · 200+ países</text>
 </svg>
 </div>
 </div>
@@ -233,7 +233,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
 <span class="badge">Capítulo 2</span>
 <div class="title">Recursos Físicos y Virtuales</div>
 <p class="body">Google Cloud combina <strong>recursos físicos</strong> (servidores, discos, fibra) con <strong>recursos virtuales</strong> (VMs, redes definidas por software) en centros de datos mundiales.</p>
-<p class="body">Cada ubicación es una <strong>región</strong>. Actualmente hay <strong>40 regiones</strong> en África, Asia, Australia, Europa, Norteamérica, Sudamérica y Oriente Medio.</p>
+<p class="body">Cada ubicación es una <strong>región</strong>. Actualmente hay <strong>43 regiones</strong> en África, Asia, Australia, Europa, Norteamérica, Sudamérica y Oriente Medio.</p>
 <p class="body">Cada región contiene <strong>zonas</strong> aisladas entre sí. Esto da redundancia ante fallos y menor latencia para usuarios finales.</p>
 <div class="nav"><button class="btn" onclick="go(1)">◀ Anterior</button><button class="btn" onclick="go(3)">Siguiente ▶</button></div>
 </div>
@@ -271,7 +271,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
 <text x="304" y="274" fill="var(--text2)" font-size="8">Latencia &lt; 5ms entre zonas</text>
 <text x="304" y="290" fill="var(--text2)" font-size="8">Ej: asia-east1-a, us-west1-b</text>
 </svg>
-<div class="legend">40 regiones con 3+ zonas cada una. Ej: us-central1 tiene 4 zonas</div>
+<div class="legend">43 regiones, casi todas con 3 o más zonas. Ej: us-central1 tiene 4 zonas</div>
 </div>
 </div>
 </div>
@@ -396,8 +396,6 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
 <rect x="28" y="196" width="484" height="44" rx="6" fill="hsl(220,26%,10%)" stroke="var(--border)" stroke-width="0.4"/>
 <text x="38" y="214" fill="var(--green)" font-family="monospace" font-size="9">$ gcloud compute instances list</text>
 <text x="38" y="232" fill="var(--text2)" font-family="monospace" font-size="8">NAME         ZONE            MACHINE_TYPE    STATUS</text>
-<!-- Hotspot -->
-<circle cx="482" cy="62" r="8" fill="var(--blue)" opacity="0.15" stroke="var(--blue)" stroke-width="1.2" style="cursor:pointer"/><text x="482" y="65" text-anchor="middle" fill="var(--blue)" font-size="9" font-weight="700" style="cursor:pointer">?</text>
 </svg>
 <div class="legend">La consola web es el punto de entrada visual. CLI y bibliotecas ofrecen automatización.</div>
 </div>
@@ -412,8 +410,8 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
 <span class="badge">Capítulo 6</span>
 <div class="title">Cuenta Gratuita $300</div>
 <p class="body">Google Cloud ofrece <strong>$300 USD en crédito gratuito</strong> para nuevos clientes, válido por <strong>90 días</strong>. Sin costo hasta que decidas actualizar.</p>
-<p class="body"><strong>Más de 20 productos</strong> tienen nivel gratuito perpetuo: Compute Engine (1 VM f1-micro/mes), Cloud Storage (5 GB), BigQuery (1 TB/mes).</p>
-<p class="body">Usa la <strong>Calculadora de Precios</strong> para estimar costos antes de desplegar. El modelo es <em>pay-as-you-go</em> — pagas por segundo, solo por lo que usas.</p>
+<p class="body"><strong>Más de 20 productos</strong> tienen nivel gratuito perpetuo: Compute Engine (1 VM e2-micro/mes en us-west1, us-central1 o us-east1), Cloud Storage (5 GB), BigQuery (1 TB/mes).</p>
+<p class="body">Usa la <strong>Calculadora de Precios</strong> para estimar costos antes de desplegar. El modelo es <em>pay-as-you-go</em> — pagas solo por lo que usas. Compute Engine factura por segundo después del primer minuto; otros servicios, por GB, por hora o por mes.</p>
 <div class="nav"><button class="btn" onclick="go(5)">◀ Anterior</button><button class="btn" onclick="go(7)">Siguiente ▶</button></div>
 </div>
 <div class="visual">
@@ -428,13 +426,13 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
 <rect x="20" y="134" width="160" height="72" rx="8" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.4"/>
 <text x="100" y="160" text-anchor="middle" fill="var(--green)" font-size="24">♾️</text><text x="100" y="182" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="600">20+ free tier</text><text x="100" y="196" text-anchor="middle" fill="var(--text2)" font-size="8">Siempre gratis</text>
 <rect x="190" y="134" width="160" height="72" rx="8" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.4"/>
-<text x="270" y="160" text-anchor="middle" fill="var(--yellow)" font-size="24">⏱️</text><text x="270" y="182" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="600">Pago/segundo</text><text x="270" y="196" text-anchor="middle" fill="var(--text2)" font-size="8">Solo por lo que usas</text>
+<text x="270" y="160" text-anchor="middle" fill="var(--yellow)" font-size="24">⏱️</text><text x="270" y="182" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="600">Pago por uso</text><text x="270" y="196" text-anchor="middle" fill="var(--text2)" font-size="8">Solo por lo que usas</text>
 <rect x="360" y="134" width="160" height="72" rx="8" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.4"/>
 <text x="440" y="160" text-anchor="middle" fill="var(--cyan)" font-size="24">🧮</text><text x="440" y="182" text-anchor="middle" fill="var(--text)" font-size="10" font-weight="600">Calculadora</text><text x="440" y="196" text-anchor="middle" fill="var(--text2)" font-size="8">Estima costos</text>
 <rect x="20" y="220" width="500" height="70" rx="8" fill="var(--bg3)" stroke="var(--border)" stroke-width="0.4"/>
 <text x="36" y="242" fill="var(--text2)" font-size="8">Servicio</text><text x="196" y="242" fill="var(--text2)" font-size="8">Free Tier</text><text x="356" y="242" fill="var(--text2)" font-size="8">Desde</text>
 <line x1="36" y1="248" x2="476" y2="248" stroke="var(--border)" stroke-width="0.4"/>
-<text x="36" y="264" fill="var(--text)" font-size="9">Compute Engine</text><text x="196" y="264" fill="var(--green)" font-size="9">1 VM f1-micro/mes</text><text x="356" y="264" fill="var(--text2)" font-size="9">$0.0079/hora</text>
+<text x="36" y="264" fill="var(--text)" font-size="9">Compute Engine</text><text x="196" y="264" fill="var(--green)" font-size="9">1 VM e2-micro/mes</text><text x="356" y="264" fill="var(--text2)" font-size="9">$0.0079/hora</text>
 <text x="36" y="280" fill="var(--text)" font-size="9">Cloud Storage</text><text x="196" y="280" fill="var(--green)" font-size="9">5 GB/mes</text><text x="356" y="280" fill="var(--text2)" font-size="9">$0.020/GB</text>
 </svg>
 <div class="legend">$300 USD gratis por 90 días + 20+ productos con nivel gratuito perpetuo</div>
@@ -549,7 +547,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex
 <rect x="30" y="40" width="480" height="60" rx="8" fill="var(--bg2)" stroke="var(--blue)" stroke-width="0.6"/>
 <circle cx="52" cy="70" r="10" fill="var(--blue)" opacity="0.15"/><text x="52" y="74" text-anchor="middle" fill="var(--blue)" font-size="11" font-weight="700">1</text>
 <text x="76" y="66" fill="var(--text)" font-size="10" font-weight="600">Cerrar proyecto completo</text>
-<text x="76" y="84" fill="var(--text2)" font-size="8">Elimina todo. No olvidas ningún recurto. Irreversible.</text>
+<text x="76" y="84" fill="var(--text2)" font-size="8">Elimina todo. No olvidas ningún recurso. Irreversible.</text>
 <!-- Option 2 -->
 <rect x="30" y="110" width="480" height="60" rx="8" fill="var(--bg2)" stroke="var(--yellow)" stroke-width="0.6"/>
 <circle cx="52" cy="140" r="10" fill="var(--yellow)" opacity="0.15"/><text x="52" y="144" text-anchor="middle" fill="var(--yellow)" font-size="11" font-weight="700">2</text>
@@ -742,9 +740,10 @@ function go(i) {
   if (i < 0 || i >= TOTAL || i === cur) return;
   const dir = i > cur ? 'r' : 'l';
   const exit = dir === 'r' ? 'exit-l' : 'exit-r';
-  slides[cur].classList.remove('active');
-  slides[cur].classList.add(exit);
-  setTimeout(() => slides[cur].classList.remove(exit), 400);
+  const saliente = slides[cur];
+  saliente.classList.remove('active');
+  saliente.classList.add(exit);
+  setTimeout(() => saliente.classList.remove(exit), 400);
   cur = i;
   slides[cur].classList.add('active');
   pf.style.width = ((cur / (TOTAL - 1)) * 100) + '%';
@@ -770,22 +769,18 @@ function speakCurrent() {
   if (audioPlayer) { audioPlayer.pause(); audioPlayer = null; }
   // Try playing recorded audio first
   const audioPath = AUDIO_DIR + SLIDE_AUDIO[cur] + '.mp3';
-  const tempAudio = new Audio();
-  tempAudio.preload = 'none';
-  // Check if file exists by attempting to load
-  tempAudio.src = audioPath;
-  tempAudio.oncanplaythrough = () => {
-    if (!vozOn) return;
-    audioPlayer = new Audio(audioPath);
-    audioPlayer.volume = 1;
-    audioPlayer.onended = () => {};
-    audioPlayer.play().catch(() => fallbackTTS());
-  };
-  tempAudio.onerror = () => fallbackTTS();
-  // Force load check
-  tempAudio.load();
+  const slideDelAudio = cur;
+  const player = new Audio(audioPath);
+  audioPlayer = player;
+  player.onerror = () => fallbackTTS();
+  player.play().catch(err => {
+    // Si el navegador bloquea el autoplay, se espera a que la persona toque algo
+    // (Espacio o un cambio de capítulo); solo se usa la voz del navegador si falta el MP3.
+    if (err.name !== 'NotAllowedError' && err.name !== 'AbortError') fallbackTTS();
+  });
   function fallbackTTS() {
-    if (!vozOn) return;
+    if (!vozOn || audioPlayer !== player || cur !== slideDelAudio) return;
+    audioPlayer = null;
     const el = slides[cur].querySelector('.badge, .hero-badge');
     const title = slides[cur].querySelector('.title');
     const body = slides[cur].querySelector('.body');
@@ -814,7 +809,7 @@ function charaTalk(msg) {
       'Con $300 USD puedes correr una VM ~3.5 meses sin parar.',
       'Cloud Shell tiene gcloud ya instalado.',
       'Cada proyecto tiene un ID único global.',
-      'Hay 40 regiones de GCP en el mundo.',
+      'Hay 43 regiones de Google Cloud en el mundo.',
       'Puedes configurar alertas de presupuesto desde $0.01.',
       'Las zonas están aisladas entre sí para alta disponibilidad.'
     ];
@@ -855,7 +850,7 @@ function toggle(id) {
       vozOn = true;
     } else {
       vozOn = !vozOn;
-      if (vozOn) speakCurrent();
+      if (vozOn) speakCurrent(); else synth.cancel();
     }
   } else if (id === 'efectos') { efectosOn = !efectosOn; }
   el.classList.toggle('on');
@@ -950,7 +945,7 @@ document.querySelectorAll('.d').forEach(d => {
 });
 document.addEventListener('click', ensureAudio, { once: true });
 
-console.log('GCP Storybook loaded. 12 chapters. Enjoy!');
+console.log('Storybook de Google Cloud: portada, 10 capítulos y cierre.');
 </script>
 </body>
 </html>

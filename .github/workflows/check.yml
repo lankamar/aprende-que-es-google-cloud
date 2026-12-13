@@ -1,0 +1,25 @@
+name: Verificación
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Script válido, 12 slides y un MP3 por slide
+        run: |
+          node -e "
+          const fs=require('fs'); const h=fs.readFileSync('index.html','utf8');
+          const js=[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
+          new Function(js);
+          const slides=(h.match(/class=\"slide[ \"]/g)||[]).length;
+          const audios=[...h.matchAll(/'(\d\d-[a-z0-9-]+)'/g)].map(m=>m[1]);
+          if(slides!==12) throw new Error('slides: '+slides);
+          if(audios.length!==12) throw new Error('audios listados: '+audios.length);
+          for(const a of audios) if(!fs.existsSync('audios/'+a+'.mp3')) throw new Error('falta audios/'+a+'.mp3');
+          console.log('ok:', slides, 'slides,', audios.length, 'audios');"
